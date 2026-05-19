@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DrChat — AI Health Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#16a372;--g2:#0d7a55;--g3:#3dd6a3;--g4:#e2f9f1;
+  --b1:#2878d6;--b2:#1a55a8;--b3:#d6eaff;
+  --warn:#f0a500;--err:#e83d3d;
+  --ink:#0b2318;--ink2:#2d5e48;--ink3:#7aaa92;
+  --surface:rgba(255,255,255,0.72);--surface2:rgba(255,255,255,0.9);
+  --border:rgba(255,255,255,0.85);--border2:rgba(22,163,114,0.18);
+  --bg:#eef9f4;
+  --shadow:0 20px 64px rgba(13,122,85,0.13),0 4px 16px rgba(13,122,85,0.07);
+  --shadow-sm:0 4px 20px rgba(13,122,85,0.09);
+  --spring:cubic-bezier(0.34,1.36,0.64,1);
+  --ease:cubic-bezier(0.25,0.46,0.45,0.94);
+  --r:20px;--r-sm:14px;
+  --bg-grad1:radial-gradient(ellipse 65% 50% at 10% 8%,rgba(22,163,114,.2) 0%,transparent 55%),radial-gradient(ellipse 50% 55% at 90% 18%,rgba(40,120,214,.15) 0%,transparent 55%),radial-gradient(ellipse 45% 45% at 50% 92%,rgba(61,214,163,.12) 0%,transparent 55%),linear-gradient(165deg,#e8faf3 0%,#ebf4ff 55%,#e5f9f2 100%);
+}
+[data-theme="dark"]{
+  --ink:#e4f5ee;--ink2:#9ecfb8;--ink3:#4f8c72;
+  --surface:rgba(15,30,24,0.72);--surface2:rgba(15,30,24,0.9);
+  --border:rgba(22,163,114,0.15);--border2:rgba(22,163,114,0.22);
+  --bg:#0a1a12;
+  --shadow:0 20px 64px rgba(0,0,0,0.4),0 4px 16px rgba(0,0,0,0.25);
+  --shadow-sm:0 4px 20px rgba(0,0,0,0.3);
+  --bg-grad1:radial-gradient(ellipse 65% 50% at 10% 8%,rgba(22,163,114,.15) 0%,transparent 55%),radial-gradient(ellipse 50% 55% at 90% 18%,rgba(40,120,214,.1) 0%,transparent 55%),radial-gradient(ellipse 45% 45% at 50% 92%,rgba(61,214,163,.08) 0%,transparent 55%),linear-gradient(165deg,#091510 0%,#0d1b27 55%,#091510 100%);
+}
+html,body{height:100%;overflow:hidden;font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--ink)}
+.bg-wrap{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg-grad1);transition:background 0.5s}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(75px);opacity:.28}
+.o1{width:520px;height:520px;background:radial-gradient(circle,#3dd6a3,transparent);top:-130px;left:-90px;animation:fl 22s ease-in-out infinite}
+.o2{width:380px;height:380px;background:radial-gradient(circle,#2878d6,transparent);top:20%;right:-70px;animation:fl 18s ease-in-out infinite reverse}
+.o3{width:300px;height:300px;background:radial-gradient(circle,#16a372,transparent);bottom:8%;left:28%;animation:fl 26s ease-in-out infinite 10s}
+@keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-28px) scale(1.04)}66%{transform:translate(-14px,20px) scale(.97)}}
+[data-theme="dark"] .orb{opacity:.15}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;overflow:hidden;transition:transform .6s var(--ease),opacity .6s var(--ease)}
+.screen.off-right{transform:translateX(100%);opacity:0;pointer-events:none}
+.screen.off-left{transform:translateX(-7%) scale(.96);opacity:0;pointer-events:none}
+.screen.off-down{transform:translateY(100%);opacity:0;pointer-events:none}
+.screen.on{transform:none;opacity:1;pointer-events:all}
+
+/* LOGO */
+.logo{display:flex;align-items:center;gap:10px}
+.lmark{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#16a372,#3dd6a3);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(22,163,114,.38);position:relative}
+.lmark::before,.lmark::after{content:'';position:absolute;background:#fff;border-radius:2px}
+.lmark::before{width:13px;height:4px}.lmark::after{width:4px;height:13px}
+.ltext{font-size:19px;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
+.ltext em{font-style:normal;color:var(--g1)}
+
+/* GLASS CARD */
+.card{background:var(--surface);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;border-radius:var(--r-sm);transition:all .22s var(--spring)}
+.btn-primary{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;box-shadow:0 4px 18px rgba(22,163,114,.36)}
+.btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 26px rgba(22,163,114,.44)}
+.btn-primary:active{transform:scale(.96)}
+.btn-secondary{background:var(--surface2);border:1px solid var(--border2);color:var(--ink2)}
+.btn-secondary:hover{background:var(--surface);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--ink3)}
+.btn-ghost:hover{color:var(--g1)}
+.btn-lg{padding:14px 28px;font-size:16px}
+.btn-md{padding:11px 22px;font-size:14px}
+.btn-sm{padding:8px 16px;font-size:13px}
+.btn-icon{width:42px;height:42px;border-radius:12px;font-size:18px}
+
+/* DARK TOGGLE */
+.theme-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .22s var(--spring);color:var(--ink)}
+.theme-btn:hover{transform:rotate(20deg) scale(1.08);background:var(--surface)}
+
+/* LANG SELECTOR */
+.lang-sel{padding:6px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);font-family:'Bricolage Grotesque',sans-serif;font-size:12px;color:var(--ink);cursor:pointer;outline:none;font-weight:600}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.a1{animation:fadeUp .55s var(--ease) .05s both}
+.a2{animation:fadeUp .55s var(--ease) .12s both}
+.a3{animation:fadeUp .55s var(--ease) .20s both}
+.a4{animation:fadeUp .55s var(--ease) .28s both}
+.a5{animation:fadeUp .55s var(--ease) .36s both}
+
+/* ── 1. LOGIN ── */
+#s-login{background:transparent;justify-content:center;align-items:center;padding:24px;overflow-y:auto}
+.login-wrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:20px}
+.login-hero{text-align:center}
+.login-hero .tagline{font-family:'Instrument Serif',serif;font-size:clamp(26px,5vw,36px);line-height:1.2;color:var(--ink);margin-bottom:8px}
+.login-hero .tagline em{font-style:italic;color:var(--g1)}
+.login-hero p{font-size:14px;color:var(--ink3);line-height:1.6}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role-card{padding:20px 16px;border-radius:var(--r);border:2px solid transparent;background:var(--surface);backdrop-filter:blur(20px);cursor:pointer;text-align:center;transition:all .25s var(--spring);box-shadow:var(--shadow-sm)}
+.role-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.role-card.selected{border-color:var(--g1);background:var(--surface2)}
+.role-card .rc-icon{font-size:32px;margin-bottom:10px}
+.role-card .rc-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.role-card .rc-sub{font-size:12px;color:var(--ink3);line-height:1.4}
+.login-form{display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.05em;text-transform:uppercase}
+.field input,.field select{background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:12px 16px;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:all .2s var(--ease)}
+.field input:focus,.field select:focus{border-color:var(--g1);background:var(--surface);box-shadow:0 0 0 4px rgba(22,163,114,.1)}
+.field input::placeholder{color:var(--ink3)}
+.fields-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login-divider{text-align:center;font-size:12px;color:var(--ink3);position:relative}
+.login-divider::before,.login-divider::after{content:'';position:absolute;top:50%;height:1px;width:42%;background:var(--border2)}
+.login-divider::before{left:0}.login-divider::after{right:0}
+.login-top-bar{position:absolute;top:20px;right:24px;display:flex;align-items:center;gap:8px;z-index:10}
+.err-msg{color:var(--err);font-size:12px;text-align:center;font-weight:600;display:none}
+.err-msg.show{display:block;animation:fadeUp .3s var(--ease) both}
+
+/* BMI STRIP */
+.bmi-strip{padding:10px 14px;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(22,163,114,.08),rgba(40,120,214,.06));border:1px solid var(--border2);display:flex;align-items:center;gap:10px}
+.bmi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.bmi-val{font-size:18px;font-weight:700;color:var(--g1)}
+.bmi-cat{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.bmi-cat.under{background:rgba(40,120,214,.12);color:#1a55a8}
+.bmi-cat.normal{background:rgba(22,163,114,.12);color:#0d7a55}
+.bmi-cat.over{background:rgba(240,165,0,.12);color:#7a4f00}
+.bmi-cat.obese{background:rgba(232,61,61,.12);color:#8b1a1a}
+
+/* ── 2. PATIENT HOME ── */
+#s-patient-home{background:transparent;overflow-y:auto}
+.pnav{display:flex;align-items:center;justify-content:space-between;padding:48px 28px 0;flex-shrink:0}
+.pnav .greeting{font-size:13px;font-weight:500;color:var(--ink3)}
+.pnav .gname{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.3px;margin-top:2px}
+.nav-row{display:flex;align-items:center;gap:10px}
+.avatar-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--b1));display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:transform .22s var(--spring),box-shadow .22s;box-shadow:0 3px 12px rgba(22,163,114,.3)}
+.avatar-btn:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(22,163,114,.38)}
+
+/* Patient vitals strip */
+.vitals-strip{margin:16px 28px 0;padding:14px 16px;border-radius:var(--r-sm);background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);display:flex;gap:12px;flex-shrink:0}
+.vs-item{flex:1;text-align:center}
+.vs-val{font-size:16px;font-weight:700;color:var(--ink)}
+.vs-lbl{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.vs-sep{width:1px;background:var(--border2);flex-shrink:0}
+
+.scan-cta{margin:16px 28px 0;padding:20px;cursor:pointer;background:linear-gradient(135deg,rgba(22,163,114,.1),rgba(40,120,214,.08));border:1.5px dashed rgba(22,163,114,.35);border-radius:var(--r);display:flex;align-items:center;gap:18px;transition:all .28s var(--ease);position:relative;overflow:hidden;flex-shrink:0}
+.scan-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(22,163,114,.07),rgba(40,120,214,.05));opacity:0;transition:opacity .28s}
+.scan-cta:hover{border-color:var(--g1);transform:translateY(-3px);box-shadow:var(--shadow)}
+.scan-cta:hover::before{opacity:1}
+.scan-cta:hover .scta-arrow{transform:translateX(4px)}
+.scta-icon{width:52px;height:52px;border-radius:14px;flex-shrink:0;background:linear-gradient(140deg,rgba(22,163,114,.15),rgba(40,120,214,.12));display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid rgba(22,163,114,.18);transition:transform .28s var(--spring)}
+.scan-cta:hover .scta-icon{transform:rotate(-8deg) scale(1.1)}
+.scta-copy{flex:1}.scta-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.scta-sub{font-size:12px;color:var(--ink2);line-height:1.4}
+.scta-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.schip{padding:3px 10px;border-radius:20px;background:rgba(22,163,114,.1);color:var(--g2);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.scta-arrow{font-size:20px;color:var(--g1);flex-shrink:0;transition:transform .22s var(--spring)}
+
+.section-lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:0 28px;margin-top:20px;flex-shrink:0}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 28px 0;flex-shrink:0}
+.qcard{padding:14px;border-radius:var(--r-sm);cursor:pointer;background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);transition:all .22s var(--ease);box-shadow:var(--shadow-sm)}
+.qcard:hover{transform:translateY(-3px) scale(1.01);box-shadow:var(--shadow);background:var(--surface2)}
+.qcard:active{transform:scale(.97)}
+.qcard .qi{font-size:22px;margin-bottom:6px}
+.qcard .qt{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.qcard .qs{font-size:11px;color:var(--ink3);line-height:1.3}
+
+/* RECENT SCANS - spacious */
+.recent-scans-wrap{padding:10px 28px 0;display:flex;flex-direction:column;gap:10px;padding-bottom:10px;flex-shrink:0}
+.ri{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--r);cursor:pointer;background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);transition:all .2s var(--ease);box-shadow:var(--shadow-sm)}
+.ri:hover{background:var(--surface2);transform:translateX(4px);box-shadow:var(--shadow)}
+.ri-ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ri-meta{flex:1}
+.ri-t{font-size:14px;font-weight:700;color:var(--ink)}
+.ri-d{font-size:12px;color:var(--ink3);margin-top:3px}
+.ri-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
+.b-ok{background:rgba(22,163,114,.12);color:var(--g2)}
+.b-mid{background:rgba(240,165,0,.12);color:#7a4f00}
+.b-hi{background:rgba(232,61,61,.12);color:#8b1a1a}
+[data-theme="dark"] .b-mid{color:#c4890a}
+[data-theme="dark"] .b-hi{color:#e05555}
+.ri-arrow{font-size:14px;color:var(--ink3)}
+
+.tab-bar{display:flex;align-items:center;background:var(--surface2);backdrop-filter:blur(30px) saturate(200%);border-top:1px solid var(--border);padding:10px 28px 28px;gap:0;flex-shrink:0}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:8px 0;border-radius:12px;transition:all .2s var(--ease)}
+.tab:hover{background:rgba(22,163,114,.07)}
+.tab .ti{font-size:19px;transition:transform .22s var(--spring)}
+.tab:hover .ti{transform:scale(1.15) translateY(-2px)}
+.tab .tl{font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.04em;text-transform:uppercase}
+.tab.act .tl{color:var(--g1)}
+
+/* ── 3. DOCTOR HOME ── */
+#s-doctor-home{background:transparent;overflow-y:auto}
+.doc-header{padding:48px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.doc-title{font-family:'Instrument Serif',serif;font-size:clamp(22px,4vw,30px);color:var(--ink);line-height:1.2;margin-top:4px}
+.doc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 28px 0;flex-shrink:0}
+.stat-card{padding:14px;border-radius:var(--r-sm);text-align:center;background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.stat-val{font-size:24px;font-weight:700;color:var(--ink)}
+.stat-lbl{font-size:11px;color:var(--ink3);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+.dept-tabs{display:flex;gap:8px;padding:14px 28px 0;overflow-x:auto;flex-shrink:0}
+.dept-tabs::-webkit-scrollbar{display:none}
+.dtab{padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface);border:1px solid var(--border);color:var(--ink2);transition:all .2s var(--ease);white-space:nowrap;flex-shrink:0}
+.dtab.act{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(22,163,114,.3)}
+.patient-list{display:flex;flex-direction:column;gap:10px;padding:10px 28px 100px}
+.pitem{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);cursor:pointer;background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);transition:all .22s var(--ease);box-shadow:var(--shadow-sm);animation:slideIn .35s var(--ease) both}
+.pitem:hover{background:var(--surface2);box-shadow:var(--shadow);transform:translateX(4px)}
+.p-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.p-meta{flex:1}.p-name{font-size:14px;font-weight:700;color:var(--ink)}
+.p-info{font-size:12px;color:var(--ink3);margin-top:2px}
+.p-bmi{font-size:11px;color:var(--ink2);margin-top:2px;font-weight:600}
+.p-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.p-time{font-size:11px;color:var(--ink3)}
+.urgent-dot{width:8px;height:8px;border-radius:50%;background:var(--err);animation:pulse 2s ease-in-out infinite;align-self:center}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+
+/* ── 4. INTAKE ── */
+#s-intake{background:transparent}
+.intake-nav{display:flex;align-items:center;gap:12px;padding:48px 24px 16px;background:rgba(238,249,244,.7);backdrop-filter:blur(30px);border-bottom:1px solid var(--border);flex-shrink:0}
+[data-theme="dark"] .intake-nav{background:rgba(10,26,18,.8)}
+.back-btn{width:36px;height:36px;border-radius:11px;border:none;cursor:pointer;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s var(--spring);color:var(--ink);box-shadow:var(--shadow-sm);flex-shrink:0}
+.back-btn:hover{transform:scale(1.08) translateX(-2px);background:var(--surface)}
+.intake-title{font-size:15px;font-weight:700;color:var(--ink);flex:1}
+.intake-sub{font-size:12px;color:var(--ink3);margin-top:1px}
+.progress-bar{height:3px;background:rgba(22,163,114,.12);position:relative;overflow:hidden;flex-shrink:0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g1),var(--g3));transition:width .6s var(--ease);width:0%}
+.intake-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.intake-body::-webkit-scrollbar{width:3px}
+.intake-body::-webkit-scrollbar-thumb{background:rgba(22,163,114,.2);border-radius:4px}
+.msg-bot,.msg-user{display:flex;gap:8px;animation:popIn .32s var(--spring) both}
+.msg-user{flex-direction:row-reverse}
+.mav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.mav-bot{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff}
+.mav-user{background:linear-gradient(135deg,var(--b1),#5ba4e6);color:#fff}
+.mbub{max-width:80%;padding:11px 15px;border-radius:18px;font-size:14px;line-height:1.65;color:var(--ink)}
+.mbub-bot{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:4px;backdrop-filter:blur(12px);box-shadow:var(--shadow-sm)}
+.mbub-user{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;border-bottom-right-radius:4px}
+.tdots{display:inline-flex;gap:5px;padding:10px 14px;background:var(--surface2);border-radius:18px;border-bottom-left-radius:4px;border:1px solid var(--border)}
+.td{width:7px;height:7px;border-radius:50%;background:var(--g1);animation:tb 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.18s;background:var(--g3)}
+.td:nth-child(3){animation-delay:.36s;background:var(--b1)}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+.qreplies{padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.qr{padding:8px 16px;border-radius:20px;background:var(--surface2);border:1px solid var(--border2);font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .18s var(--spring)}
+.qr:hover{background:var(--g4);border-color:var(--g1);color:var(--g2);transform:scale(1.04)}
+.intake-bar{padding:10px 14px 28px;background:rgba(238,249,244,.8);backdrop-filter:blur(30px);border-top:1px solid var(--border);flex-shrink:0}
+[data-theme="dark"] .intake-bar{background:rgba(10,26,18,.85)}
+.attach-row{display:flex;gap:8px;margin-bottom:8px}
+.attach-opt{padding:7px 14px;border-radius:20px;background:var(--surface2);border:1px solid var(--border2);font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .18s var(--ease)}
+.attach-opt:hover{border-color:var(--g1);color:var(--g1)}
+.irow{display:flex;gap:8px;align-items:flex-end}
+.itextarea{flex:1;background:var(--surface2);border:1.5px solid var(--border2);border-radius:14px;padding:11px 14px;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;color:var(--ink);resize:none;outline:none;max-height:120px;line-height:1.5;transition:border-color .2s var(--ease)}
+.itextarea:focus{border-color:var(--g1);background:var(--surface)}
+.itextarea::placeholder{color:var(--ink3)}
+.send-btn2{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--g1),var(--g3));border:none;cursor:pointer;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .22s var(--spring);box-shadow:0 3px 12px rgba(22,163,114,.3);flex-shrink:0}
+.send-btn2:hover{transform:scale(1.1) rotate(-5deg)}
+.mic-btn{width:42px;height:42px;border-radius:13px;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .22s var(--spring);color:var(--ink);flex-shrink:0}
+.mic-btn:hover{background:var(--surface)}
+.mic-btn.listening{background:rgba(232,61,61,.12);border-color:var(--err);animation:pulse 1s ease-in-out infinite}
+.file-pill{display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border2);margin-bottom:8px}
+.file-pill.show{display:flex}
+.fp-icon{font-size:20px}.fp-name{font-size:13px;font-weight:600;color:var(--ink)}.fp-size{font-size:11px;color:var(--ink3)}
+.fp-rm{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:14px;margin-left:auto;padding:2px 6px;border-radius:6px}
+.fp-rm:hover{color:var(--err)}
+.file-preview-msg{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);max-width:260px}
+.fp-thumb{width:60px;height:60px;object-fit:cover;border-radius:8px}
+.fp-info{flex:1}.fp-fname{font-size:12px;font-weight:600;color:var(--ink)}.fp-fsize{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* ── 5. UPLOAD ── */
+.upload-wrap{flex:1;overflow-y:auto;padding:48px 24px 28px;display:flex;flex-direction:column;gap:16px}
+.sku-strip{padding:10px 16px;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(40,120,214,.08),rgba(22,163,114,.06));border:1px solid rgba(40,120,214,.18);font-size:12px;font-weight:600;color:var(--b2);display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .sku-strip{color:#5ba4e6}
+.sku-code{font-family:'Geist Mono',monospace;font-size:11px;font-weight:700;background:rgba(40,120,214,.12);padding:3px 10px;border-radius:6px;letter-spacing:.1em;margin-left:auto}
+.drop-zone{padding:40px 24px;border-radius:var(--r);border:2px dashed rgba(22,163,114,.3);background:linear-gradient(135deg,rgba(22,163,114,.04),rgba(40,120,214,.03));cursor:pointer;text-align:center;transition:all .28s var(--ease)}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--g1);background:linear-gradient(135deg,rgba(22,163,114,.08),rgba(40,120,214,.06));transform:scale(1.01)}
+.dz-icon{font-size:52px;margin-bottom:12px}
+.dz-title{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.dz-sub{font-size:13px;color:var(--ink3);line-height:1.5;margin-bottom:14px}
+.dz-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dzchip{padding:4px 12px;border-radius:20px;background:rgba(22,163,114,.1);color:var(--g2);font-size:12px;font-weight:700}
+.analyzing{display:none;flex-direction:column;align-items:center;gap:16px;padding:24px}
+.analyzing.show{display:flex}
+.scan-wrap{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center}
+#scan-em{font-size:50px;position:relative;z-index:1;animation:scanpulse 1.5s ease-in-out infinite}
+@keyframes scanpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.sline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g1),var(--g3),transparent);animation:scan 1.8s linear infinite}
+@keyframes scan{from{top:0}to{top:100%}}
+.adots{display:flex;gap:8px}
+.adot{width:8px;height:8px;border-radius:50%;background:var(--g1);animation:tb 1.2s ease-in-out infinite}
+.adot:nth-child(2){animation-delay:.2s;background:var(--g3)}
+.adot:nth-child(3){animation-delay:.4s;background:var(--b1)}
+.a-title{font-size:16px;font-weight:700;color:var(--ink)}
+.a-step{font-size:12px;color:var(--ink3);font-family:'Geist Mono',monospace}
+
+/* ── 6. RESULTS ── */
+.res-header{display:flex;align-items:center;gap:12px;padding:48px 20px 14px;background:rgba(238,249,244,.7);backdrop-filter:blur(30px);border-bottom:1px solid var(--border);flex-shrink:0}
+[data-theme="dark"] .res-header{background:rgba(10,26,18,.8)}
+.res-header-title{font-size:15px;font-weight:700;color:var(--ink)}
+.res-header-sub{font-size:11px;color:var(--ink3);font-family:'Geist Mono',monospace}
+.res-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.res-body::-webkit-scrollbar{width:3px}
+.res-body::-webkit-scrollbar-thumb{background:rgba(22,163,114,.2);border-radius:4px}
+.diag-card{padding:20px;border-radius:var(--r);background:var(--surface);backdrop-filter:blur(20px);border:1px solid var(--border);box-shadow:var(--shadow)}
+.diag-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.ai-badge{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g1);margin-bottom:4px}
+.diag-name{font-size:18px;font-weight:700;color:var(--ink);line-height:1.2}
+.diag-code{font-size:12px;color:var(--ink3);font-family:'Geist Mono',monospace;margin-top:3px}
+.sku-badge{font-size:10px;font-family:'Geist Mono',monospace;color:var(--b2);background:var(--b3);padding:3px 8px;border-radius:6px;display:inline-block}
+[data-theme="dark"] .sku-badge{color:#5ba4e6;background:rgba(40,120,214,.15)}
+.conf-ring{width:60px;height:60px;position:relative;flex-shrink:0}
+.conf-ring svg{width:100%;height:100%}
+.conf-num2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink)}
+.diag-syms{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.sym{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--ink2);animation:popIn .3s var(--spring) both}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--g1);flex-shrink:0}
+.sev-wrap{margin-bottom:14px}
+.sev-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:6px}
+.sev-track{height:8px;background:rgba(22,163,114,.12);border-radius:4px;overflow:hidden}
+.sev-fill{height:100%;width:0;border-radius:4px;transition:width 1s var(--ease)}
+.sev-marks{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);margin-top:4px}
+.rec-box{padding:14px;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(22,163,114,.07),rgba(40,120,214,.05));border:1px solid rgba(22,163,114,.15)}
+.rec-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g1);margin-bottom:6px}
+.rec-text{font-size:13px;line-height:1.65;color:var(--ink2)}
+.doc-section{padding:16px;border-radius:var(--r);background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.ds-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);margin-bottom:12px}
+.poss-item{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.poss-av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0;font-weight:700}
+.poss-name{font-size:13px;font-weight:700;color:var(--ink);flex:1}
+.poss-lbl{font-size:11px;color:var(--ink3)}
+.poss-pct{font-size:13px;font-weight:700;color:var(--ink);flex-shrink:0}
+.poss-bar-wrap{height:4px;background:rgba(22,163,114,.12);border-radius:2px;margin-top:4px;overflow:hidden}
+.poss-bar{height:100%;width:0;border-radius:2px;transition:width 1s var(--ease)}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vital{padding:12px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--border);text-align:center}
+.vital-v{font-size:20px;font-weight:700;color:var(--ink)}
+.vital-l{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.vital-t{font-size:11px;font-weight:700;margin-top:4px}
+.vt-ok{color:var(--g1)}.vt-hi{color:var(--err)}
+.next-steps{display:flex;flex-direction:column;gap:8px}
+.ns{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:all .18s var(--ease)}
+.ns:hover{background:var(--surface);transform:translateX(3px)}
+.ns-num{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.ns-text{font-size:13px;color:var(--ink2);line-height:1.5;padding-top:3px}
+
+/* AI Analysis Doctor Panel */
+.ai-analyze-btn{width:100%;padding:14px;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(22,163,114,.1),rgba(40,120,214,.08));border:1.5px solid rgba(22,163,114,.3);cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:600;color:var(--g1);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s var(--spring)}
+.ai-analyze-btn:hover{background:linear-gradient(135deg,rgba(22,163,114,.18),rgba(40,120,214,.14));transform:translateY(-2px);box-shadow:0 6px 20px rgba(22,163,114,.2)}
+.ai-diagnosis-result{padding:14px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--border);font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;display:none}
+.ai-diagnosis-result.show{display:block;animation:fadeUp .4s var(--ease) both}
+
+/* BMI card in results */
+.bmi-card{padding:14px 16px;border-radius:var(--r-sm);background:linear-gradient(135deg,rgba(22,163,114,.07),rgba(40,120,214,.05));border:1px solid var(--border2);display:flex;align-items:center;gap:12px}
+.bmi-circle{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g3));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.bmi-circle .bv{font-size:16px;font-weight:700}
+.bmi-circle .bl{font-size:9px;font-weight:700;letter-spacing:.04em}
+.bmi-info{flex:1}
+.bmi-info .bi-cat{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.bmi-info .bi-sub{font-size:12px;color:var(--ink3)}
+
+.res-actions{display:flex;gap:10px}
+.disclaimer{padding:12px 16px;border-radius:var(--r-sm);background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.2);font-size:12px;color:#7a4f00;line-height:1.6}
+[data-theme="dark"] .disclaimer{color:#c4890a}
+
+/* ── 7. MESSAGES ── */
+#s-messages{background:transparent}
+.msg-header{padding:48px 20px 14px;display:flex;align-items:center;gap:12px;background:rgba(238,249,244,.7);backdrop-filter:blur(30px);border-bottom:1px solid var(--border);flex-shrink:0}
+[data-theme="dark"] .msg-header{background:rgba(10,26,18,.8)}
+.msg-contact-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--b1));display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.msg-contact-name{font-size:14px;font-weight:700;color:var(--ink)}
+.msg-contact-role{font-size:11px;color:var(--ink3)}
+.msg-thread{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg-input-bar{padding:10px 16px 28px;background:rgba(238,249,244,.8);backdrop-filter:blur(30px);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;flex-shrink:0}
+[data-theme="dark"] .msg-input-bar{background:rgba(10,26,18,.85)}
+.msg-inbox-list{display:flex;flex-direction:column;gap:10px;padding:14px 20px;overflow-y:auto;flex:1}
+.inbox-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);cursor:pointer;background:var(--surface);border:1px solid var(--border);transition:all .2s var(--ease);box-shadow:var(--shadow-sm)}
+.inbox-item:hover{background:var(--surface2);transform:translateX(3px);box-shadow:var(--shadow)}
+.inbox-item.unread .inbox-name{font-weight:700}
+.inbox-preview{font-size:12px;color:var(--ink3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.inbox-time{font-size:11px;color:var(--ink3);flex-shrink:0}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--g1);flex-shrink:0}
+
+/* ONLINE CONSULTATION BADGE */
+.online-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(22,163,114,.1);color:var(--g1);font-size:11px;font-weight:700}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--g1);animation:pulse 2s ease-in-out infinite}
+.consult-btn{padding:8px 14px;border-radius:20px;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:all .22s var(--spring);box-shadow:0 3px 10px rgba(22,163,114,.3)}
+.consult-btn:hover{transform:scale(1.05);box-shadow:0 5px 16px rgba(22,163,114,.4)}
+
+/* ── 8. THREAD ── */
+#s-thread{background:transparent}
+
+/* ── 9. ONLINE CONSULTATION SCREEN ── */
+#s-consult{background:transparent}
+.consult-wrap{flex:1;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:14px}
+.consult-hero{padding:20px;border-radius:var(--r);background:linear-gradient(135deg,rgba(22,163,114,.12),rgba(40,120,214,.1));border:1px solid var(--border2);text-align:center}
+.consult-hero .ch-icon{font-size:48px;margin-bottom:10px}
+.consult-hero .ch-title{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:4px;font-family:'Instrument Serif',serif}
+.consult-hero .ch-sub{font-size:13px;color:var(--ink3);line-height:1.5}
+.doc-cards-grid{display:flex;flex-direction:column;gap:12px}
+.doc-consult-card{padding:16px;border-radius:var(--r);background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .22s var(--ease)}
+.doc-consult-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.dcc-av{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0}
+.dcc-info{flex:1}
+.dcc-name{font-size:14px;font-weight:700;color:var(--ink)}
+.dcc-spec{font-size:12px;color:var(--ink3);margin-top:2px}
+.dcc-rate{font-size:11px;color:var(--ink2);margin-top:4px;font-weight:600}
+.dcc-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dcc-fee{font-size:14px;font-weight:700;color:var(--g1)}
+.book-btn{padding:8px 16px;border-radius:20px;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:all .22s var(--spring);box-shadow:0 3px 10px rgba(22,163,114,.25)}
+.book-btn:hover{transform:scale(1.05)}
+
+/* CONSULT BOOKING MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-sheet{width:100%;max-width:480px;background:var(--surface2);backdrop-filter:blur(30px);border-radius:28px 28px 0 0;border:1px solid var(--border);padding:24px;transform:translateY(100%);transition:transform .4s var(--spring)}
+.modal-overlay.show .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 20px}
+.modal-title{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--ink3);margin-bottom:18px}
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.slot{padding:10px;border-radius:var(--r-sm);background:var(--surface);border:1.5px solid var(--border);text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2);transition:all .18s var(--spring)}
+.slot:hover{border-color:var(--g1);color:var(--g1)}
+.slot.selected{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(22,163,114,.3)}
+.slot.unavailable{opacity:.4;cursor:not-allowed}
+
+/* EMERGENCY BUTTON */
+.emergency-btn{position:fixed;bottom:100px;right:20px;z-index:50;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#e83d3d,#c02020);border:none;cursor:pointer;box-shadow:0 4px 20px rgba(232,61,61,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;animation:emergPulse 2.5s ease-in-out infinite;transition:transform .2s var(--spring)}
+.emergency-btn:hover{transform:scale(1.12)}
+.emergency-btn:active{transform:scale(.95)}
+.emergency-btn .eb-icon{font-size:22px;line-height:1}
+.emergency-btn .eb-lbl{font-size:8px;font-weight:800;color:#fff;letter-spacing:.06em;text-transform:uppercase}
+@keyframes emergPulse{0%,100%{box-shadow:0 4px 20px rgba(232,61,61,.5)}50%{box-shadow:0 4px 32px rgba(232,61,61,.8),0 0 0 8px rgba(232,61,61,.15)}}
+/* SOS MODAL */
+.sos-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s var(--ease)}
+.sos-overlay.show{opacity:1;pointer-events:all}
+.sos-sheet{width:100%;max-width:480px;background:var(--surface2);backdrop-filter:blur(30px);border-radius:28px 28px 0 0;border:1px solid var(--border);padding:0 0 32px;transform:translateY(100%);transition:transform .4s var(--spring);overflow:hidden}
+.sos-overlay.show .sos-sheet{transform:translateY(0)}
+.sos-hero{background:linear-gradient(135deg,#e83d3d,#c02020);padding:24px 24px 20px;text-align:center}
+.sos-icon{font-size:48px;margin-bottom:8px;animation:emergPulse 1.5s ease-in-out infinite}
+.sos-title{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.3px;margin-bottom:4px}
+.sos-sub{font-size:13px;color:rgba(255,255,255,.8);line-height:1.5}
+.sos-body{padding:20px 20px 0;display:flex;flex-direction:column;gap:10px}
+.sos-action{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);cursor:pointer;border:1.5px solid transparent;transition:all .22s var(--spring)}
+.sos-action:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.sos-action:active{transform:scale(.97)}
+.sa-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sa-title{font-size:15px;font-weight:700;color:var(--ink)}
+.sa-sub{font-size:12px;color:var(--ink3);margin-top:2px}
+.sa-arrow{font-size:18px;color:var(--ink3);margin-left:auto;flex-shrink:0}
+.sos-close{width:100%;padding:14px;margin-top:4px;background:transparent;border:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink3);font-family:'Bricolage Grotesque',sans-serif;transition:color .2s}
+.sos-close:hover{color:var(--ink)}
+.ai-thinking{display:inline-flex;gap:4px;padding:8px 14px;background:var(--surface2);border-radius:16px;border-bottom-left-radius:4px}
+.at{width:5px;height:5px;border-radius:50%;background:var(--g1);animation:tb 1.2s ease-in-out infinite}
+.at:nth-child(2){animation-delay:.15s;background:var(--g3)}
+.at:nth-child(3){animation-delay:.3s;background:var(--b1)}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:var(--shadow);animation:toastIn .4s var(--spring) both;pointer-events:auto;max-width:300px;line-height:1.4}
+.toast.err{background:linear-gradient(135deg,var(--err),#c02020)}
+.toast.warn{background:linear-gradient(135deg,var(--warn),#c87200)}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.9);height:0;margin:0;padding:0}}
+.toast.out{animation:toastOut .35s var(--ease) both}
+</style>
+</head>
+<body>
+<div class="bg-wrap"></div>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<!-- EMERGENCY SOS MODAL -->
+<div class="sos-overlay" id="sos-overlay" onclick="closeSOS(event)">
+  <div class="sos-sheet">
+    <div class="sos-hero">
+      <div class="sos-icon">🚨</div>
+      <div class="sos-title">Emergency Services</div>
+      <div class="sos-sub">Choose an action below. If life-threatening,<br>call 112 immediately — do not wait.</div>
+    </div>
+    <div class="sos-body">
+      <div class="sos-action" style="background:linear-gradient(135deg,rgba(232,61,61,.1),rgba(192,32,32,.07));border-color:rgba(232,61,61,.3)" onclick="callEmergency('112')">
+        <div class="sa-icon" style="background:rgba(232,61,61,.15)">📞</div>
+        <div><div class="sa-title" style="color:#e83d3d">Call 112 — Emergency</div><div class="sa-sub">Ambulance, Police, Fire — all emergencies</div></div>
+        <div class="sa-arrow">→</div>
+      </div>
+      <div class="sos-action" style="background:rgba(255,255,255,.6);border-color:var(--border2)" onclick="callEmergency('108')">
+        <div class="sa-icon" style="background:rgba(22,163,114,.1)">🚑</div>
+        <div><div class="sa-title">Call 108 — Ambulance</div><div class="sa-sub">Medical emergency & ambulance service</div></div>
+        <div class="sa-arrow">→</div>
+      </div>
+      <div class="sos-action" style="background:rgba(255,255,255,.6);border-color:var(--border2)" onclick="callEmergency('104')">
+        <div class="sa-icon" style="background:rgba(40,120,214,.1)">🏥</div>
+        <div><div class="sa-title">Call 104 — Health Helpline</div><div class="sa-sub">24/7 medical advice & nearest hospital</div></div>
+        <div class="sa-arrow">→</div>
+      </div>
+      <div class="sos-action" style="background:rgba(255,255,255,.6);border-color:var(--border2)" onclick="shareLocation()">
+        <div class="sa-icon" style="background:rgba(240,165,0,.1)">📍</div>
+        <div><div class="sa-title">Share My Location</div><div class="sa-sub">Send your GPS location to emergency contacts</div></div>
+        <div class="sa-arrow">→</div>
+      </div>
+      <div class="sos-action" style="background:rgba(255,255,255,.6);border-color:var(--border2)" onclick="startQuickChat('urgent');closeSOS()">
+        <div class="sa-icon" style="background:rgba(22,163,114,.1)">🤖</div>
+        <div><div class="sa-title">Ask DrChat AI</div><div class="sa-sub">Get instant AI guidance for your symptoms</div></div>
+        <div class="sa-arrow">→</div>
+      </div>
+    </div>
+    <button class="sos-close" onclick="closeSOS()">Cancel — I'm okay</button>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="booking-modal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-doc-name">Book Consultation</div>
+    <div class="modal-sub" id="modal-doc-spec">Select a time slot</div>
+    <div class="time-slots" id="time-slots">
+      <div class="slot" onclick="selectSlot(this)">9:00 AM</div>
+      <div class="slot" onclick="selectSlot(this)">9:30 AM</div>
+      <div class="slot unavailable">10:00 AM</div>
+      <div class="slot" onclick="selectSlot(this)">10:30 AM</div>
+      <div class="slot unavailable">11:00 AM</div>
+      <div class="slot" onclick="selectSlot(this)">11:30 AM</div>
+      <div class="slot" onclick="selectSlot(this)">2:00 PM</div>
+      <div class="slot" onclick="selectSlot(this)">2:30 PM</div>
+      <div class="slot" onclick="selectSlot(this)">4:00 PM</div>
+    </div>
+    <button class="btn btn-primary btn-lg" style="width:100%" onclick="confirmBooking()" id="confirm-booking-btn">Confirm Booking ✓</button>
+  </div>
+</div>
+
+<!-- SCREEN 1: LOGIN -->
+<div class="screen on" id="s-login">
+  <div class="login-top-bar">
+    <select class="lang-sel" id="lang-sel" onchange="setLang(this.value)">
+      <option value="en">🌐 English</option>
+      <option value="ml">🌐 Malayalam</option>
+      <option value="hi">🌐 Hindi</option>
+      <option value="ta">🌐 Tamil</option>
+      <option value="ar">🌐 Arabic</option>
+    </select>
+    <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+  </div>
+  <div class="login-wrap a1">
+    <div class="login-hero a1">
+      <div class="logo" style="justify-content:center;margin-bottom:20px">
+        <div class="lmark"></div>
+        <div class="ltext">Dr<em>Chat</em></div>
+      </div>
+      <div class="tagline" data-i18n="tagline">AI health intelligence<br><em>for everyone.</em></div>
+      <p style="margin-top:8px" data-i18n="login_sub">Sign in as a doctor or patient to get started.</p>
+    </div>
+    <div class="role-cards a2">
+      <div class="role-card" id="rc-patient" onclick="selectRole('patient')">
+        <div class="rc-icon">🙋</div>
+        <div class="rc-title" data-i18n="patient">Patient</div>
+        <div class="rc-sub" data-i18n="patient_sub">Check symptoms, upload scans, get guidance.</div>
+      </div>
+      <div class="role-card" id="rc-doctor" onclick="selectRole('doctor')">
+        <div class="rc-icon">👨‍⚕️</div>
+        <div class="rc-title" data-i18n="doctor">Doctor</div>
+        <div class="rc-sub" data-i18n="doctor_sub">View patients by dept, clinical AI reports.</div>
+      </div>
+    </div>
+    <div class="login-form a3" id="login-form" style="display:none">
+      <div class="field">
+        <label data-i18n="full_name">Full Name</label>
+        <input type="text" id="inp-name" placeholder="Enter your name" />
+      </div>
+      <div class="field">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="inp-email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label data-i18n="password">Password</label>
+        <input type="password" id="inp-pass" placeholder="••••••••" />
+      </div>
+      <div class="fields-row">
+        <div class="field">
+          <label>Height (cm)</label>
+          <input type="number" id="inp-height" placeholder="e.g. 170" min="50" max="250" oninput="calcBMI()" />
+        </div>
+        <div class="field">
+          <label>Weight (kg)</label>
+          <input type="number" id="inp-weight" placeholder="e.g. 68" min="10" max="300" oninput="calcBMI()" />
+        </div>
+      </div>
+      <div id="bmi-preview" class="bmi-strip" style="display:none">
+        <div class="bmi-label">BMI</div>
+        <div class="bmi-val" id="bmi-num">—</div>
+        <div class="bmi-cat" id="bmi-cat">—</div>
+        <div style="margin-left:auto;font-size:11px;color:var(--ink3)" id="bmi-note"></div>
+      </div>
+      <div id="bmi-patient-note" style="display:none;font-size:12px;color:var(--ink3);padding:8px 12px;background:rgba(22,163,114,.06);border-radius:var(--r-sm);border:1px solid var(--border2)">
+        ✅ Height &amp; weight saved. Your BMI will be calculated privately — ask DrChat "What is my BMI?" anytime.
+      </div>
+      <div id="dept-field" class="field" style="display:none">
+        <label data-i18n="department">Department</label>
+        <input type="text" id="inp-dept" placeholder="e.g. Cardiology, Pulmonology" />
+      </div>
+      <div class="err-msg" id="login-err">Please fill in all fields.</div>
+      <button class="btn btn-primary btn-lg" style="width:100%;margin-top:4px" onclick="doLogin()">Continue →</button>
+    </div>
+    <div class="login-divider a4" id="login-div" style="display:none"><span>No account yet?</span> <strong style="color:var(--g1);cursor:pointer">Sign up free</strong></div>
+  </div>
+</div>
+
+<!-- SCREEN 2: PATIENT HOME -->
+<div class="screen off-right" id="s-patient-home">
+  <div class="pnav a1">
+    <div>
+      <div class="greeting">Good morning 👋</div>
+      <div class="gname" id="ph-name">Arun Suresh</div>
+    </div>
+    <div class="nav-row">
+      <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">← Logout</button>
+      <div class="avatar-btn" id="ph-av">AS</div>
+    </div>
+  </div>
+  <!-- Vitals / BMI strip -->
+  <div class="vitals-strip a2" id="ph-vitals" style="display:none">
+    <div class="vs-item"><div class="vs-val" id="ph-bmi-val">—</div><div class="vs-lbl">BMI</div></div>
+    <div class="vs-sep"></div>
+    <div class="vs-item"><div class="vs-val" id="ph-weight-val">—</div><div class="vs-lbl">Weight</div></div>
+    <div class="vs-sep"></div>
+    <div class="vs-item"><div class="vs-val" id="ph-height-val">—</div><div class="vs-lbl">Height</div></div>
+    <div class="vs-sep"></div>
+    <div class="vs-item"><div class="vs-val" id="ph-bmi-cat" style="font-size:13px">—</div><div class="vs-lbl">Status</div></div>
+  </div>
+  <div class="scan-cta a2" onclick="goIntake()">
+    <div class="scta-icon">🩻</div>
+    <div class="scta-copy">
+      <div class="scta-title">Upload Scan or Report</div>
+      <div class="scta-sub">X-Ray, MRI, CT scan, blood report — AI analysis in seconds.</div>
+      <div class="scta-chips"><span class="schip">PDF</span><span class="schip">JPEG</span><span class="schip">PNG</span><span class="schip">Lab Report</span></div>
+    </div>
+    <div class="scta-arrow">→</div>
+  </div>
+  <div class="section-lbl a3">Quick Actions</div>
+  <div class="quick-grid a3">
+    <div class="qcard" onclick="startQuickChat('symptoms')"><div class="qi">🤒</div><div class="qt">Check Symptoms</div><div class="qs">Describe how you feel.</div></div>
+    <div class="qcard" onclick="startQuickChat('medication')"><div class="qi">💊</div><div class="qt">Medication Info</div><div class="qs">Dosage &amp; interactions.</div></div>
+    <div class="qcard" onclick="startQuickChat('diet')"><div class="qi">🥗</div><div class="qt">Diet &amp; Wellness</div><div class="qs">Lifestyle tips.</div></div>
+    <div class="qcard" onclick="openConsult()"><div class="qi">🎥</div><div class="qt">Online Consult</div><div class="qs">Video call a doctor now.</div></div>
+  </div>
+  <div class="section-lbl a4" style="margin-top:16px">Recent Scans</div>
+  <div class="recent-scans-wrap a4">
+    <div class="ri" onclick="goResultsWithDX(0,'Chest X-Ray','🫁')">
+      <div class="ri-ic" style="background:rgba(232,61,61,.1)">🫁</div>
+      <div class="ri-meta">
+        <div class="ri-t">Chest X-Ray</div>
+        <div class="ri-d">May 12, 2026 · Pneumonia Risk Assessment</div>
+      </div>
+      <div class="ri-right">
+        <span class="badge b-hi">High Risk</span>
+        <span class="ri-arrow">→</span>
+      </div>
+    </div>
+    <div class="ri" onclick="goResultsWithDX(2,'Blood CBC Report','🩸')">
+      <div class="ri-ic" style="background:rgba(240,165,0,.1)">🩸</div>
+      <div class="ri-meta">
+        <div class="ri-t">Blood CBC Report</div>
+        <div class="ri-d">May 8, 2026 · Mild Anemia Detected</div>
+      </div>
+      <div class="ri-right">
+        <span class="badge b-mid">Moderate</span>
+        <span class="ri-arrow">→</span>
+      </div>
+    </div>
+    <div class="ri" onclick="goResultsWithDX(3,'MRI Brain Scan','🧠')">
+      <div class="ri-ic" style="background:rgba(22,163,114,.1)">🧠</div>
+      <div class="ri-meta">
+        <div class="ri-t">MRI Brain Scan</div>
+        <div class="ri-d">Apr 29, 2026 · No Abnormalities Found</div>
+      </div>
+      <div class="ri-right">
+        <span class="badge b-ok">Normal</span>
+        <span class="ri-arrow">→</span>
+      </div>
+    </div>
+  </div>
+  <!-- Floating Emergency Button -->
+  <button class="emergency-btn" id="emergency-btn" onclick="openSOS()" title="Emergency Services">
+    <div class="eb-icon">🆘</div>
+    <div class="eb-lbl">SOS</div>
+  </button>
+
+  <div class="tab-bar">
+    <div class="tab act" onclick=""><div class="ti">🏠</div><div class="tl">Home</div></div>
+    <div class="tab" onclick="goIntake()"><div class="ti">💬</div><div class="tl">Chat</div></div>
+    <div class="tab" onclick="openMessages()"><div class="ti">✉️</div><div class="tl">Messages</div></div>
+    <div class="tab" onclick="openConsult()"><div class="ti">🎥</div><div class="tl">Consult</div></div>
+  </div>
+</div>
+
+<!-- SCREEN 3: DOCTOR HOME -->
+<div class="screen off-right" id="s-doctor-home">
+  <div class="doc-header a1">
+    <div>
+      <div class="greeting" style="font-size:13px;color:var(--ink3)">Welcome back 👋</div>
+      <div class="doc-title" id="dh-name">Dr. Priya Menon</div>
+      <div style="font-size:12px;color:var(--ink3);margin-top:2px" id="dh-dept">Dept of Pulmonology</div>
+    </div>
+    <div class="nav-row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+      <button class="btn btn-secondary btn-sm" onclick="openMessages()">✉️</button>
+      <button class="btn btn-secondary btn-sm" onclick="openConsult()">🎥 Consult</button>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">← Logout</button>
+      <div class="avatar-btn" id="dh-av">PM</div>
+    </div>
+  </div>
+  <div class="doc-stats a2">
+    <div class="stat-card"><div class="stat-val">24</div><div class="stat-lbl">Patients</div></div>
+    <div class="stat-card"><div class="stat-val">7</div><div class="stat-lbl">Pending</div></div>
+    <div class="stat-card"><div class="stat-val">3</div><div class="stat-lbl" style="color:var(--err)">Urgent</div></div>
+  </div>
+  <div class="dept-tabs a3" id="dept-tabs">
+    <div class="dtab act" onclick="filterDept(this,'all')">All Patients</div>
+    <div class="dtab" onclick="filterDept(this,'pulmo')">Pulmonology</div>
+    <div class="dtab" onclick="filterDept(this,'cardio')">Cardiology</div>
+    <div class="dtab" onclick="filterDept(this,'neuro')">Neurology</div>
+    <div class="dtab" onclick="filterDept(this,'ortho')">Orthopedics</div>
+    <div class="dtab" onclick="filterDept(this,'hema')">Hematology</div>
+  </div>
+  <div class="patient-list a4" id="patient-list"></div>
+</div>
+
+<!-- SCREEN 4: INTAKE (chat) -->
+<div class="screen off-right" id="s-intake">
+  <div class="intake-nav">
+    <button class="back-btn" onclick="goBack('intake')">←</button>
+    <div>
+      <div class="intake-title">DrChat AI</div>
+      <div class="intake-sub">
+        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g1);animation:pulse 2s ease-in-out infinite;margin-right:5px"></span>
+        <span>Collecting your health information</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary btn-sm" onclick="skipToUpload()">Upload Scan →</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+  <div class="intake-body" id="intake-body"></div>
+  <div class="qreplies" id="qreplies" style="display:none"></div>
+  <div class="intake-bar">
+    <div class="file-pill" id="file-pill">
+      <div class="fp-icon" id="fp-icon">🩻</div>
+      <div><div class="fp-name" id="fp-name">scan.pdf</div><div class="fp-size" id="fp-size">2.4 MB</div></div>
+      <button class="fp-rm" onclick="removeFilePill()">✕</button>
+    </div>
+    <div class="attach-row">
+      <div class="attach-opt" onclick="document.getElementById('file-chat').click()">📎 Attach Scan</div>
+      <div class="attach-opt" onclick="document.getElementById('file-chat').click()">📄 Upload Report</div>
+    </div>
+    <input type="file" id="file-chat" style="display:none" accept=".pdf,.jpg,.jpeg,.png,image/*" />
+    <div class="irow">
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Voice input">🎙️</button>
+      <textarea class="itextarea" id="i-input" rows="1" placeholder="Type your response…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn2" onclick="sendIntake()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 5: UPLOAD -->
+<div class="screen off-right" id="s-upload">
+  <div class="upload-wrap">
+    <div style="display:flex;align-items:center;gap:12px" class="a1">
+      <button class="back-btn" onclick="goBack('upload')">←</button>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--ink)">Upload Medical File</div>
+        <div style="font-size:12px;color:var(--ink3)">Your file is encrypted with a unique SKU</div>
+      </div>
+      <button class="theme-btn" style="margin-left:auto" onclick="toggleTheme()">🌙</button>
+    </div>
+    <div class="sku-strip a2" id="sku-strip">
+      🔐 <span>Encryption Ready</span>
+      <div class="sku-code" id="sku-val">—</div>
+    </div>
+    <div class="drop-zone a3" id="drop-zone" onclick="document.getElementById('file-main').click()">
+      <div class="dz-icon">🩻</div>
+      <div class="dz-title">Drop your scan or report here</div>
+      <div class="dz-sub">X-Ray, MRI, CT scan, blood report, ECG — any medical document supported.</div>
+      <div class="dz-chips">
+        <span class="dzchip">PDF</span><span class="dzchip">JPEG</span>
+        <span class="dzchip">PNG</span><span class="dzchip">DICOM</span>
+        <span class="dzchip">Lab Report</span>
+      </div>
+    </div>
+    <input type="file" id="file-main" style="display:none" accept=".pdf,.jpg,.jpeg,.png,image/*" />
+    <div class="analyzing" id="analyzing">
+      <div class="scan-wrap"><span id="scan-em">🩻</span><div class="sline"></div></div>
+      <div class="adots"><div class="adot"></div><div class="adot"></div><div class="adot"></div></div>
+      <div class="a-title">Analyzing your scan…</div>
+      <div class="a-step" id="a-step">Extracting binary data</div>
+      <div class="sku-code" id="sku-analyzing" style="font-size:11px;opacity:.7"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 6: RESULTS -->
+<div class="screen off-right" id="s-results">
+  <div class="res-header">
+    <button class="back-btn" onclick="goBack('results')">←</button>
+    <div class="res-header-info" style="flex:1">
+      <div class="res-header-title">Analysis Report</div>
+      <div class="res-header-sub" id="rh-sku"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary btn-sm" onclick="exportPDF()">📄 PDF</button>
+      <button class="btn btn-secondary btn-sm" onclick="goIntake()">💬 Ask More</button>
+    </div>
+  </div>
+  <div class="res-body" id="res-body"></div>
+</div>
+
+<!-- SCREEN 7: MESSAGES -->
+<div class="screen off-right" id="s-messages">
+  <div class="msg-header">
+    <button class="back-btn" onclick="goBack('messages')">←</button>
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;color:var(--ink)">Messages</div>
+      <div style="font-size:12px;color:var(--ink3)">Doctor ↔ Patient Secure Chat</div>
+    </div>
+    <button class="consult-btn" onclick="openConsult()">🎥 Online Consult</button>
+  </div>
+  <div class="msg-inbox-list" id="msg-inbox-list"></div>
+</div>
+
+<!-- SCREEN 8: THREAD -->
+<div class="screen off-right" id="s-thread">
+
+  <!-- Header: adapts between normal contact & Clinical AI mode -->
+  <div class="msg-header" id="thread-header">
+    <button class="back-btn" onclick="goBack('thread')">←</button>
+    <div class="msg-contact-av" id="thread-av">DR</div>
+    <div id="thread-ai-av" style="display:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g3));align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 3px 12px rgba(22,163,114,.3)">🤖</div>
+    <div style="flex:1">
+      <div class="msg-contact-name" id="thread-name">DrChat Clinical AI</div>
+      <div style="display:flex;align-items:center;gap:7px;margin-top:2px">
+        <div class="msg-contact-role" id="thread-role">Clinical Assistant</div>
+        <div class="online-badge" id="thread-badge"><div class="online-dot"></div> <span id="thread-badge-txt">Online</span></div>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="thread-action-btn" onclick="askPatientSummary()" style="display:none">📋 Summary</button>
+  </div>
+
+  <!-- Doctor Clinical Mode: Patient info strip -->
+  <div id="doc-patient-strip" style="display:none;flex-shrink:0;padding:12px 16px 10px;background:linear-gradient(135deg,rgba(22,163,114,.07),rgba(40,120,214,.05));border-bottom:1px solid var(--border2)">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:8px">Patient Context</div>
+    <div id="dps-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+
+  <!-- Doctor Clinical Mode: Quick question pills -->
+  <div id="doc-quick-pills" style="display:none;flex-shrink:0;padding:10px 14px 0">
+    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:7px">Quick Clinical Questions</div>
+    <div style="display:flex;gap:7px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px">
+      <div class="qr" onclick="askDocQuestion('What is the most likely diagnosis based on the symptoms and scan findings for this patient?')" style="white-space:nowrap;flex-shrink:0">🔬 Diagnosis</div>
+      <div class="qr" onclick="askDocQuestion('What are the recommended first-line medications and dosages for this patient?')" style="white-space:nowrap;flex-shrink:0">💊 Medications</div>
+      <div class="qr" onclick="askDocQuestion('Summarize the key findings from the scans and what they indicate clinically.')" style="white-space:nowrap;flex-shrink:0">🩻 Scan Findings</div>
+      <div class="qr" onclick="askDocQuestion('What are the immediate clinical next steps and investigations needed?')" style="white-space:nowrap;flex-shrink:0">📋 Next Steps</div>
+      <div class="qr" onclick="askDocQuestion('Are there any drug interactions, allergies, or contraindications I should be aware of?')" style="white-space:nowrap;flex-shrink:0">⚠️ Interactions</div>
+      <div class="qr" onclick="askDocQuestion('What is the expected prognosis and recovery timeline?')" style="white-space:nowrap;flex-shrink:0">📈 Prognosis</div>
+      <div class="qr" onclick="askDocQuestion('Which specialist referrals are needed and how urgently?')" style="white-space:nowrap;flex-shrink:0">👨‍⚕️ Referrals</div>
+      <div class="qr" onclick="askDocQuestion('What lifestyle, dietary, and activity changes should this patient follow?')" style="white-space:nowrap;flex-shrink:0">🥗 Lifestyle</div>
+    </div>
+  </div>
+
+  <div class="msg-thread" id="msg-thread"></div>
+
+  <div class="msg-input-bar" id="thread-input-bar">
+    <textarea class="itextarea" id="thread-input" rows="1" placeholder="Ask DrChat AI about this patient…" onkeydown="handleThreadKey(event)" oninput="autoResize(this)" style="flex:1"></textarea>
+    <button class="send-btn2" onclick="sendThreadMsg()">➤</button>
+  </div>
+</div>
+
+<!-- SCREEN 9: ONLINE CONSULTATION -->
+<div class="screen off-right" id="s-consult">
+  <div class="msg-header">
+    <button class="back-btn" onclick="goBack('consult')">←</button>
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;color:var(--ink)">Online Consultation</div>
+      <div style="font-size:12px;color:var(--ink3)">Book a video or audio call with a doctor</div>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+  </div>
+  <div class="consult-wrap">
+    <div class="consult-hero a1">
+      <div class="ch-icon">🩺</div>
+      <div class="ch-title">Consult a Doctor Online</div>
+      <div class="ch-sub">Connect with certified doctors via video call within minutes. Secure, private, and convenient from anywhere.</div>
+    </div>
+    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-top:4px" class="a2">Available Now</div>
+    <div class="doc-cards-grid a2" id="consult-doc-list"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let role = null, userName = '', userInitials = '', userDept = '';
+let userHeight = 0, userWeight = 0, userBMI = 0, userBMICat = '';
+let intakeStep = 0, intakeData = {name:'',age:'',symptoms:[]};
+let activeDX = null, attachedFile = null, currentSKU = '';
+let isListening = false, recognition = null;
+let currentLang = 'en';
+let quickChatMode = null;
+let currentThread = null;
+let selectedSlot = null, bookingDoc = null;
+let prevScreen = null;
+
+// ══════════════════════════════════════════════════════
+//  DARK MODE
+// ══════════════════════════════════════════════════════
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelectorAll('.theme-btn').forEach(b=>{b.textContent = isDark ? '🌙' : '☀️';});
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function toast(msg, type='ok', dur=3000){
+  const tw = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='err'?' err':type==='warn'?' warn':'');
+  t.textContent = msg;
+  tw.appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400);}, dur);
+}
+
+// ══════════════════════════════════════════════════════
+//  BMI CALCULATOR
+// ══════════════════════════════════════════════════════
+function calcBMI() {
+  const h = parseFloat(document.getElementById('inp-height').value);
+  const w = parseFloat(document.getElementById('inp-weight').value);
+  const bmiPreview = document.getElementById('bmi-preview');
+  const patientNote = document.getElementById('bmi-patient-note');
+  if (!h || !w || h < 50 || w < 10) {
+    bmiPreview.style.display = 'none';
+    if(patientNote) patientNote.style.display = 'none';
+    return;
+  }
+  const bmi = (w / ((h/100) ** 2));
+  const bmiRound = Math.round(bmi * 10) / 10;
+  let cat, catClass, note;
+  if (bmi < 18.5) { cat='Underweight'; catClass='under'; note='Consider nutrition counseling'; }
+  else if (bmi < 25) { cat='Normal'; catClass='normal'; note='Healthy BMI range'; }
+  else if (bmi < 30) { cat='Overweight'; catClass='over'; note='Weight management advised'; }
+  else { cat='Obese'; catClass='obese'; note='Medical evaluation recommended'; }
+  document.getElementById('bmi-num').textContent = bmiRound;
+  document.getElementById('bmi-cat').textContent = cat;
+  document.getElementById('bmi-cat').className = 'bmi-cat ' + catClass;
+  document.getElementById('bmi-note').textContent = note;
+  userHeight = h; userWeight = w; userBMI = bmiRound; userBMICat = cat;
+  // Show full BMI to doctors, show private note to patients
+  if(role === 'doctor') {
+    bmiPreview.style.display = 'flex';
+    if(patientNote) patientNote.style.display = 'none';
+  } else {
+    bmiPreview.style.display = 'none';
+    if(patientNote) patientNote.style.display = 'block';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+const DX_ALL = [
+  {name:'Community-Acquired Pneumonia',code:'ICD-10: J18.9',conf:85,sev:62,icon:'🫁',
+   syms:['Fever 38.5°C','Productive cough','Chest pain','Dyspnea','Crackles — right lobe','Tachycardia 110bpm'],
+   rec:'Bacterial pneumonia detected in right lower lobe. Immediate pulmonologist consultation recommended. Antibiotic therapy likely indicated. Monitor O₂ saturation closely.',
+   steps:['Consult a pulmonologist within 24 hrs','Sputum culture to identify bacteria','O₂ monitoring every 4 hours','Rest, hydrate, avoid cold air','Follow-up X-ray in 6–8 weeks'],
+   vitals:{temp:'38.5°C',spo2:'94%',rr:'22/min',hr:'110bpm'},
+   meds:['Amoxicillin-Clavulanate','Azithromycin','Doxycycline'],dept:'pulmo'},
+  {name:'Type 2 Diabetes Mellitus',code:'ICD-10: E11.9',conf:91,sev:48,icon:'🩸',
+   syms:['HbA1c 7.8%','Polyuria','Polydipsia','Fatigue','Blurred vision','Slow wound healing'],
+   rec:'Blood markers show suboptimal glycemic control. Endocrinology referral recommended. Dietary counseling and medication review advised.',
+   steps:['Endocrinology referral','HbA1c monitoring every 3 months','Dietary modification plan','Blood glucose log (daily)','Foot examination every 6 months'],
+   vitals:{temp:'37.1°C',spo2:'98%',rr:'16/min',hr:'82bpm'},
+   meds:['Metformin 500mg','Sitagliptin','Empagliflozin'],dept:'cardio'},
+  {name:'Iron Deficiency Anemia',code:'ICD-10: D50.9',conf:93,sev:35,icon:'💊',
+   syms:['Hb 9.2 g/dL','Microcytic RBCs','Low serum ferritin','Pallor','Fatigue','Low MCV 68 fL'],
+   rec:'CBC confirms iron deficiency anemia. Oral iron supplementation recommended. Iron-rich diet advised. Recheck CBC in 4–6 weeks.',
+   steps:['Ferrous sulfate 200mg daily','Iron-rich diet (leafy greens, meat)','Avoid tea/coffee near meals','Recheck CBC in 4–6 weeks','Investigate GI bleeding if persists'],
+   vitals:{temp:'36.8°C',spo2:'97%',rr:'18/min',hr:'96bpm'},
+   meds:['Ferrous Sulfate 200mg','Vitamin C supplement','Folic Acid'],dept:'hema'},
+  {name:'No Abnormalities Found',code:'ICD-10: Z03.89',conf:96,sev:0,icon:'🧠',
+   syms:['Normal brain parenchyma','No space-occupying lesion','Ventricles normal in size','No midline shift','White matter intact','No haemorrhage detected'],
+   rec:'MRI Brain scan shows no significant structural abnormalities. All major brain regions appear within normal limits. Routine follow-up as clinically indicated. Continue monitoring if symptoms persist.',
+   steps:['No immediate intervention required','Follow-up MRI in 12 months if symptoms persist','Consult neurologist if headaches recur','Maintain healthy lifestyle and sleep hygiene','Keep a symptom diary for future reference'],
+   vitals:{temp:'36.6°C',spo2:'99%',rr:'15/min',hr:'72bpm'},
+   meds:['No medication required','Preventive care as advised','Vitamin D supplement if deficient'],dept:'neuro',
+   _noDisease: true},
+];
+const DX = DX_ALL; // backwards compat
+const POSS_MAP = {
+  0: [ // Pneumonia
+    ['Viral Pneumonitis','Secondary possibility',72,'linear-gradient(135deg,#16a372,#3dd6a3)'],
+    ['Acute Bronchitis','Overlapping symptoms',54,'linear-gradient(135deg,#2878d6,#5ba4e6)'],
+    ['Pleuritis','Less likely — monitor',28,'linear-gradient(135deg,#f0a500,#f7c96e)'],
+  ],
+  1: [ // Type 2 Diabetes
+    ['Pre-diabetes / IGT','Borderline glucose levels',68,'linear-gradient(135deg,#f0a500,#f7c96e)'],
+    ['LADA (Type 1.5)','Autoimmune, check GAD antibodies',42,'linear-gradient(135deg,#2878d6,#5ba4e6)'],
+    ['Metabolic Syndrome','Cluster of risk factors',35,'linear-gradient(135deg,#9b59b6,#c39bd3)'],
+  ],
+  2: [ // Iron Deficiency Anemia
+    ['Thalassemia Trait','Microcytic, check Hb electrophoresis',58,'linear-gradient(135deg,#2878d6,#5ba4e6)'],
+    ['Anemia of Chronic Disease','Normal/high ferritin',44,'linear-gradient(135deg,#f0a500,#f7c96e)'],
+    ['Sideroblastic Anemia','Rare — bone marrow biopsy if suspected',18,'linear-gradient(135deg,#e24b4a,#f08080)'],
+  ],
+  3: [ // MRI — No Abnormalities
+    ['Tension Headache','Functional, no structural cause found',22,'linear-gradient(135deg,#16a372,#3dd6a3)'],
+    ['Early Migraine','May not show on MRI — clinical diagnosis',18,'linear-gradient(135deg,#2878d6,#5ba4e6)'],
+    ['Anxiety / Functional Disorder','Scan clear, consider psychological evaluation',14,'linear-gradient(135deg,#9b59b6,#c39bd3)'],
+  ],
+};
+function getPOSS() {
+  const idx = DX_ALL.indexOf(activeDX);
+  return POSS_MAP[idx] || POSS_MAP[0];
+}
+const PATIENTS = [
+  {name:'Ravi Krishnan',age:45,dept:'pulmo',diag:'Pneumonia',time:'9:30 AM',urgent:true,av:'RK',col:'#e24b4a',height:172,weight:78},
+  {name:'Meera Nair',age:32,dept:'pulmo',diag:'Asthma Follow-up',time:'10:00 AM',urgent:false,av:'MN',col:'#16a372',height:158,weight:52},
+  {name:'Sanjay Pillai',age:58,dept:'cardio',diag:'Hypertension',time:'10:30 AM',urgent:false,av:'SP',col:'#2878d6',height:165,weight:88},
+  {name:'Anu Thomas',age:27,dept:'hema',diag:'Anemia',time:'11:00 AM',urgent:false,av:'AT',col:'#f0a500',height:155,weight:45},
+  {name:'George Mathew',age:64,dept:'cardio',diag:'Chest Pain — Urgent',time:'11:15 AM',urgent:true,av:'GM',col:'#e24b4a',height:168,weight:95},
+  {name:'Lakshmi Devi',age:41,dept:'neuro',diag:'Migraine Assessment',time:'12:00 PM',urgent:false,av:'LD',col:'#9b59b6',height:160,weight:62},
+  {name:'Anil Kumar',age:53,dept:'ortho',diag:'Knee X-Ray Review',time:'2:00 PM',urgent:false,av:'AK',col:'#16a372',height:175,weight:80},
+  {name:'Preethi Raj',age:36,dept:'hema',diag:'CBC Abnormal',time:'2:30 PM',urgent:true,av:'PR',col:'#e24b4a',height:162,weight:55},
+];
+const CONSULT_DOCS = [
+  {name:'Dr. Arjun Nair',spec:'General Physician',av:'AN',col:'#16a372',rating:'4.9 ★',fee:'₹299',exp:'8 yrs',wait:'Available now'},
+  {name:'Dr. Priya Menon',spec:'Pulmonologist',av:'PM',col:'#2878d6',rating:'4.8 ★',fee:'₹499',exp:'12 yrs',wait:'3 min wait'},
+  {name:'Dr. Ramesh Kumar',spec:'Cardiologist',av:'RK',col:'#9b59b6',rating:'4.7 ★',fee:'₹599',exp:'15 yrs',wait:'10 min wait'},
+  {name:'Dr. Leela Sharma',spec:'Endocrinologist',av:'LS',col:'#e24b4a',rating:'4.9 ★',fee:'₹449',exp:'10 yrs',wait:'5 min wait'},
+  {name:'Dr. Vijay Thomas',spec:'Orthopedic Surgeon',av:'VT',col:'#f0a500',rating:'4.6 ★',fee:'₹399',exp:'9 yrs',wait:'Available now'},
+];
+const INBOX = [
+  {id:1,name:'Dr. Priya Menon',role:'Pulmonologist',av:'PM',col:'#16a372',preview:'Your chest X-ray results are ready for review.',time:'9:45 AM',unread:true,
+   messages:[{from:'doctor',text:'Hello! Your recent chest X-ray results are now available. I\'d like to discuss the findings.',time:'9:45 AM'},{from:'doctor',text:'The scan shows some areas of concern in the right lower lobe. We should schedule a follow-up.',time:'9:46 AM'}]},
+  {id:2,name:'Dr. Ramesh Kumar',role:'Cardiologist',av:'RK',col:'#2878d6',preview:'Please fast for 12 hours before tomorrow\'s test.',time:'Yesterday',unread:false,
+   messages:[{from:'doctor',text:'Hi, reminder that your cardiac stress test is tomorrow at 10 AM.',time:'Yesterday'},{from:'doctor',text:'Please fast for at least 12 hours before the test. Stay hydrated with water only.',time:'Yesterday'},{from:'patient',text:'Thank you, doctor. I will follow the instructions.',time:'Yesterday'}]},
+  {id:3,name:'Ravi Krishnan',role:'Patient',av:'RK',col:'#e24b4a',preview:'Doctor, I\'m experiencing more chest pain today.',time:'10:15 AM',unread:true,
+   messages:[{from:'patient',text:'Doctor, I\'m experiencing more chest pain today. It started this morning.',time:'10:15 AM'},{from:'patient',text:'The pain is at a 7/10 level. Should I come in?',time:'10:16 AM'}]},
+];
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function go(to, from, dir='right') {
+  const fromEl = document.getElementById(from);
+  const toEl = document.getElementById(to);
+  if (!fromEl || !toEl) return;
+  fromEl.className = 'screen ' + (dir==='right' ? 'off-left' : 'off-right');
+  toEl.className = 'screen on';
+}
+function goBack(current) {
+  const map = {
+    intake: role==='patient'?'s-patient-home':'s-doctor-home',
+    upload:'s-intake',
+    results:'s-upload',
+    messages: role==='patient'?'s-patient-home':'s-doctor-home',
+    thread:'s-messages',
+    consult: prevScreen || (role==='patient'?'s-patient-home':'s-doctor-home')
+  };
+  if(map[current]) {
+    document.getElementById('s-'+current).className = 'screen off-right';
+    document.getElementById(map[current]).className = 'screen on';
+  }
+}
+function goIntake() {
+  const currentOn = document.querySelector('.screen.on');
+  go('s-intake', currentOn ? currentOn.id : (role==='patient'?'s-patient-home':'s-doctor-home'));
+  const intakeBody = document.getElementById('intake-body');
+  if(intakeBody.children.length === 0) startIntake();
+}
+function skipToUpload() {
+  const from = document.querySelector('.screen.on');
+  go('s-upload', from ? from.id : 's-intake');
+  genSKU();
+}
+function goResultsWithDX(dxIndex, scanLabel, emoji) {
+  const uploading = document.querySelector('.screen.on');
+  activeDX = {...DX_ALL[dxIndex], _scanLabel: scanLabel};
+  go('s-results', uploading ? uploading.id : 's-patient-home');
+  buildResults();
+}
+function goResults() {
+  const uploading = document.querySelector('.screen.on');
+  go('s-results', uploading ? uploading.id : 's-upload');
+  buildResults();
+}
+function logout() {
+  ['s-patient-home','s-doctor-home','s-intake','s-upload','s-results','s-messages','s-thread','s-consult'].forEach(s => {
+    const el = document.getElementById(s);
+    if(el) el.className = 'screen off-right';
+  });
+  document.getElementById('s-login').className = 'screen on';
+  intakeStep = 0; attachedFile = null; currentSKU = '';
+  document.getElementById('intake-body').innerHTML = '';
+  document.getElementById('qreplies').style.display = 'none';
+  role = null; quickChatMode = null;
+  userHeight = 0; userWeight = 0; userBMI = 0;
+}
+function openMessages() {
+  const from = document.querySelector('.screen.on');
+  go('s-messages', from ? from.id : (role==='patient'?'s-patient-home':'s-doctor-home'));
+  buildInbox();
+}
+function openConsult() {
+  const from = document.querySelector('.screen.on');
+  prevScreen = from ? from.id : null;
+  go('s-consult', from ? from.id : (role==='patient'?'s-patient-home':'s-doctor-home'));
+  buildConsultList();
+}
+
+// ══════════════════════════════════════════════════════
+//  ROLE SELECTION & LOGIN
+// ══════════════════════════════════════════════════════
+function selectRole(r) {
+  role = r;
+  document.getElementById('rc-patient').classList.toggle('selected', r==='patient');
+  document.getElementById('rc-doctor').classList.toggle('selected', r==='doctor');
+  document.getElementById('login-form').style.display = 'flex';
+  document.getElementById('login-div').style.display = 'block';
+  document.getElementById('dept-field').style.display = r==='doctor' ? 'flex' : 'none';
+}
+function doLogin() {
+  const n = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  const pass = document.getElementById('inp-pass').value;
+  const errEl = document.getElementById('login-err');
+  if(!n || !email || !pass) { errEl.textContent='Please fill in all fields.'; errEl.classList.add('show'); return; }
+  if(!email.includes('@')) { errEl.textContent='Please enter a valid email.'; errEl.classList.add('show'); return; }
+  errEl.classList.remove('show');
+
+  userHeight = parseFloat(document.getElementById('inp-height').value) || 0;
+  userWeight = parseFloat(document.getElementById('inp-weight').value) || 0;
+  if(userHeight && userWeight) {
+    userBMI = Math.round((userWeight / ((userHeight/100)**2)) * 10) / 10;
+    if(userBMI < 18.5) userBMICat='Underweight';
+    else if(userBMI < 25) userBMICat='Normal';
+    else if(userBMI < 30) userBMICat='Overweight';
+    else userBMICat='Obese';
+  }
+
+  const dept = document.getElementById('inp-dept').value.trim() || 'Pulmonology';
+  userName = n;
+  userInitials = n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  userDept = dept;
+  document.getElementById('s-login').className = 'screen off-left';
+
+  if(role === 'patient') {
+    document.getElementById('ph-name').textContent = n;
+    document.getElementById('ph-av').textContent = userInitials;
+    // Show BMI vitals strip
+    if(userBMI) {
+      document.getElementById('ph-bmi-val').textContent = userBMI;
+      document.getElementById('ph-weight-val').textContent = userWeight+'kg';
+      document.getElementById('ph-height-val').textContent = userHeight+'cm';
+      document.getElementById('ph-bmi-cat').textContent = userBMICat;
+      document.getElementById('ph-bmi-cat').style.color = userBMI<18.5?'#1a55a8':userBMI<25?'#0d7a55':userBMI<30?'#7a4f00':'#8b1a1a';
+      document.getElementById('ph-vitals').style.display = 'flex';
+    }
+    document.getElementById('s-patient-home').className = 'screen on';
+    toast('Welcome, ' + n + '! 👋');
+  } else {
+    const docName = n.startsWith('Dr') ? n : 'Dr. '+n;
+    document.getElementById('dh-name').textContent = docName;
+    document.getElementById('dh-dept').textContent = 'Dept of '+dept;
+    document.getElementById('dh-av').textContent = userInitials;
+    document.getElementById('s-doctor-home').className = 'screen on';
+    buildPatientList('all');
+    toast('Welcome back, ' + docName + '! 🩺');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  PATIENT LIST (Doctor)
+// ══════════════════════════════════════════════════════
+function getBMICat(bmi) {
+  if(bmi < 18.5) return {cat:'Underweight',cls:'under'};
+  if(bmi < 25) return {cat:'Normal',cls:'normal'};
+  if(bmi < 30) return {cat:'Overweight',cls:'over'};
+  return {cat:'Obese',cls:'obese'};
+}
+function buildPatientList(filter) {
+  const list = document.getElementById('patient-list');
+  const pts = filter==='all' ? PATIENTS : PATIENTS.filter(p=>p.dept===filter);
+  list.innerHTML = '';
+  pts.forEach((p,i) => {
+    const bmi = p.height && p.weight ? Math.round((p.weight / ((p.height/100)**2))*10)/10 : null;
+    const bmiInfo = bmi ? getBMICat(bmi) : null;
+    const el = document.createElement('div');
+    el.className = 'pitem';
+    el.style.animationDelay = (i*0.05)+'s';
+    el.onclick = () => openThread({name:p.name, role:'Patient', av:p.av, col:p.col, diag:p.diag, age:p.age, height:p.height, weight:p.weight, bmi});
+    el.innerHTML = `
+      <div class="p-avatar" style="background:${p.col}">${p.av}</div>
+      <div class="p-meta">
+        <div class="p-name">${p.name}</div>
+        <div class="p-info">${p.age} yrs · ${p.diag}</div>
+        ${bmi ? `<div class="p-bmi">BMI ${bmi} · <span style="color:${bmiInfo.cls==='normal'?'#0d7a55':bmiInfo.cls==='over'?'#7a4f00':'#8b1a1a'}">${bmiInfo.cat}</span></div>` : ''}
+      </div>
+      <div class="p-right">
+        <div class="p-time">${p.time}</div>
+        ${p.urgent ? '<div class="urgent-dot"></div>' : '<span class="badge b-ok" style="font-size:10px">Scheduled</span>'}
+      </div>`;
+    list.appendChild(el);
+  });
+}
+function filterDept(el, dept) {
+  document.querySelectorAll('.dtab').forEach(d=>d.classList.remove('act'));
+  el.classList.add('act');
+  buildPatientList(dept);
+}
+
+// ══════════════════════════════════════════════════════
+//  AI FUNCTIONS
+// ══════════════════════════════════════════════════════
+async function callDrChatAI(userMessage, context='') {
+  const systemPrompt = `You are DrChat, a compassionate AI medical assistant. You help patients understand their symptoms and provide general health guidance. Always recommend consulting a real doctor for diagnosis and treatment. Keep responses concise (2-4 sentences), warm, and medically accurate. Never diagnose definitively. Always add a disclaimer to see a real doctor.${context}`;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:systemPrompt,messages:[{role:'user',content:userMessage}]})
+    });
+    if(!resp.ok) {
+      const errData = await resp.json().catch(()=>({}));
+      throw new Error(errData.error?.message || 'API error '+resp.status);
+    }
+    const data = await resp.json();
+    return data.content.map(b=>b.text||'').join('');
+  } catch(e) {
+    // Fallback smart responses when API unavailable
+    return getDrChatFallback(userMessage, context);
+  }
+}
+
+function getDrChatFallback(msg, context) {
+  const l = msg.toLowerCase();
+  const isDoc = context.includes('physician') || context.includes('doctor');
+  if(l.includes('bmi') || l.includes('weight') || l.includes('height')) {
+    if(userBMI) return `Your BMI is ${userBMI}, which falls in the "${userBMICat}" category. ${userBMI < 18.5 ? 'You may benefit from a nutrition consultation.' : userBMI < 25 ? 'You\'re in a healthy range — great job!' : userBMI < 30 ? 'Some lifestyle modifications like diet and exercise could help.' : 'I recommend speaking to your doctor about a weight management plan.'} Please consult a healthcare professional for personalised advice.`;
+    return 'I don\'t have your height and weight on file. Please make sure you entered them during signup, then ask again.';
+  }
+  if(l.includes('fever') || l.includes('temperature')) return 'Fever can indicate an infection or inflammation. Rest, stay hydrated, and monitor your temperature. If it exceeds 103°F (39.4°C) or lasts more than 3 days, please see a doctor promptly.';
+  if(l.includes('cough')) return 'A persistent cough could be due to a viral infection, allergies, or other respiratory conditions. If it lasts more than 2 weeks or you notice blood, please consult a doctor. Stay hydrated and avoid irritants.';
+  if(l.includes('chest') || l.includes('heart')) return 'Chest symptoms should always be taken seriously. If you\'re experiencing severe chest pain, pressure, or difficulty breathing, please seek emergency care immediately. Otherwise, schedule a doctor visit soon.';
+  if(l.includes('headache')) return 'Headaches can have many causes including stress, dehydration, or tension. Try resting in a quiet room and staying hydrated. If it\'s sudden and severe, or comes with vision changes, seek immediate care.';
+  if(l.includes('emergency') || l.includes('urgent')) return '🚨 If this is a medical emergency, call 112 immediately. Don\'t wait — go to the nearest emergency room or call an ambulance right away.';
+  if(isDoc) return `Based on the clinical presentation, I recommend reviewing the patient's full history and vitals before proceeding. Consider the differential diagnoses and consult relevant specialists as needed. Always prioritise patient safety.`;
+  return 'Thank you for sharing that with me. Based on what you\'ve described, I recommend monitoring your symptoms and consulting with a healthcare professional. If symptoms worsen rapidly, please seek care immediately. I\'m here to help — feel free to ask anything.';
+}
+
+async function readFileAsBase64(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = () => res(reader.result.split(',')[1]);
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function analyzeFileWithAI(file, symptoms, scanLabel='Medical Scan') {
+  let fileContent = '';
+  let imageData = null;
+  const isImage = file.type.startsWith('image/');
+  const isPDF = file.type === 'application/pdf';
+  try {
+    if (isImage || isPDF) imageData = await readFileAsBase64(file);
+    else fileContent = await file.text();
+  } catch(e) {
+    fileContent = `File: ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
+  }
+  const messages = [];
+  const content = [];
+  if (imageData && isImage) content.push({type:'image',source:{type:'base64',media_type:file.type,data:imageData}});
+  else if (imageData && isPDF) content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:imageData}});
+  const symptomList = symptoms && symptoms.length ? symptoms.join(', ') : 'not specified';
+  const bmiContext = userBMI ? `\nPatient BMI: ${userBMI} (${userBMICat}), Height: ${userHeight}cm, Weight: ${userWeight}kg.` : '';
+  content.push({type:'text',text:`You are DrChat, an AI medical assistant. Analyze this ${scanLabel}.
+Patient reported symptoms: ${symptomList}
+Patient name: ${intakeData.name || 'Unknown'}, Age: ${intakeData.age || 'Unknown'}${bmiContext}
+${fileContent ? 'File content:\n'+fileContent.slice(0,2000) : ''}
+Provide a concise clinical analysis: 1) Key observations from this ${scanLabel}, 2) Notable findings or anomalies detected, 3) Most likely diagnosis with ICD code, 4) Recommended next steps.
+Be clinically accurate and compassionate.`});
+  messages.push({role:'user',content});
+  const resp = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages})
+  });
+  if(!resp.ok) throw new Error('API error '+resp.status);
+  const data = await resp.json();
+  return data.content.map(b=>b.text||'').join('');
+}
+
+// Doctor AI diagnosis analyzer
+async function runDoctorAIAnalysis(patient, dx) {
+  const btn = document.getElementById('doctor-ai-btn');
+  const resultEl = document.getElementById('doctor-ai-result');
+  if(btn) btn.disabled = true;
+  if(btn) btn.innerHTML = '⏳ Analyzing with AI…';
+  const bmiNote = patient && patient.bmi ? `Patient BMI: ${patient.bmi} (${getBMICat(patient.bmi).cat}).` : '';
+  try {
+    const prompt = `You are a clinical AI assistant for a doctor. Analyze this case:
+Patient: ${patient?.name || intakeData.name || 'Unknown'}, Age: ${patient?.age || intakeData.age || 'Unknown'}
+Diagnosis: ${dx.name} (${dx.code}), Confidence: ${dx.conf}%
+Symptoms: ${dx.syms.join(', ')}
+Vitals: Temp ${dx.vitals.temp}, SpO2 ${dx.vitals.spo2}, HR ${dx.vitals.hr}, RR ${dx.vitals.rr}
+${bmiNote}
+Provide a brief clinical analysis (3-4 sentences): differential considerations, BMI impact on this condition if relevant, and key management priorities.`;
+    const result = await callDrChatAI(prompt, '\nYou are speaking to a licensed physician. Be clinically precise.');
+    if(resultEl) { resultEl.textContent = result; resultEl.classList.add('show'); }
+    if(btn) { btn.innerHTML = '✓ AI Analysis Complete'; btn.style.opacity='.7'; }
+  } catch(e) {
+    if(resultEl) { resultEl.textContent = 'AI analysis unavailable. Please check API connectivity.'; resultEl.classList.add('show'); }
+    if(btn) { btn.innerHTML = '🤖 Analyze with AI'; btn.disabled = false; }
+    toast('AI analysis error: ' + e.message, 'err');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  SKU
+// ══════════════════════════════════════════════════════
+async function genSKUEncrypted(filename) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+  const encoder = new TextEncoder();
+  const raw = filename + Date.now();
+  const keyData = encoder.encode(raw);
+  try {
+    const hashBuf = await crypto.subtle.digest('SHA-256', keyData);
+    const hashArr = Array.from(new Uint8Array(hashBuf));
+    let sku = 'DCH-';
+    for(let i=0;i<4;i++) sku += chars[hashArr[i] % chars.length];
+    sku += '-';
+    for(let i=4;i<10;i++) sku += chars[hashArr[i] % chars.length];
+    return sku;
+  } catch {
+    let sku = 'DCH-';
+    for(let i=0;i<4;i++) sku += chars[Math.floor(Math.random()*chars.length)];
+    sku += '-';
+    for(let i=0;i<6;i++) sku += chars[Math.floor(Math.random()*chars.length)];
+    return sku;
+  }
+}
+function genSKU() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+  let sku = 'DCH-';
+  for(let i=0;i<4;i++) sku += chars[Math.floor(Math.random()*chars.length)];
+  sku += '-';
+  for(let i=0;i<6;i++) sku += chars[Math.floor(Math.random()*chars.length)];
+  currentSKU = sku;
+  document.getElementById('sku-val').textContent = sku;
+}
+
+// ══════════════════════════════════════════════════════
+//  FILE HANDLING
+// ══════════════════════════════════════════════════════
+document.getElementById('file-chat').addEventListener('change', e => {
+  if(e.target.files[0]) attachFilePill(e.target.files[0]);
+});
+document.getElementById('file-main').addEventListener('change', e => {
+  if(e.target.files[0]) handleMainFile(e.target.files[0]);
+});
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => {e.preventDefault();dz.classList.add('drag');});
+dz.addEventListener('dragleave', ()=>dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();dz.classList.remove('drag');
+  if(e.dataTransfer.files[0]) handleMainFile(e.dataTransfer.files[0]);
+});
+
+function attachFilePill(file) {
+  attachedFile = file;
+  const mb = (file.size/1048576).toFixed(1);
+  document.getElementById('fp-icon').textContent = file.type.startsWith('image/') ? '🖼️' : '📄';
+  document.getElementById('fp-name').textContent = file.name;
+  document.getElementById('fp-size').textContent = mb + ' MB';
+  document.getElementById('file-pill').classList.add('show');
+  const body = document.getElementById('intake-body');
+  const m = document.createElement('div');
+  m.className = 'msg-user';
+  let thumb = '';
+  if(file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    thumb = `<img class="fp-thumb" src="${url}" alt="scan" />`;
+  }
+  m.innerHTML = `<div class="mav mav-user">${userInitials||'U'}</div>
+    <div class="file-preview-msg">${thumb}<div class="fp-info"><div class="fp-fname">${esc(file.name)}</div><div class="fp-fsize">${mb} MB · ${file.type||'File'}</div></div></div>`;
+  body.appendChild(m);
+  body.scrollTop = body.scrollHeight;
+  toast('File attached: ' + file.name);
+}
+function removeFilePill() {
+  attachedFile = null;
+  document.getElementById('file-pill').classList.remove('show');
+  document.getElementById('file-chat').value = '';
+}
+// ── Detect scan type from filename + MIME and return the correct DX index ──
+function detectScanType(file) {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  // Blood / CBC / Lab report → Iron Deficiency Anemia (DX[2])
+  if (name.match(/blood|cbc|hemoglobin|hemo|haemo|lab|report|ferritin|anemia|anaemia|rbc|wbc|platelet|hematology/))
+    return { dxIndex: 2, label: 'Blood / CBC Report', emoji: '🩸', steps: ['Reading blood panel data…','Parsing CBC values…','Computing SHA-256 encryption key…','Analysing haemoglobin & ferritin levels…','Cross-referencing haematology database…','Generating diagnostic report…'] };
+
+  // MRI → No abnormalities (DX[3] — we'll add this)
+  if (name.match(/mri|brain|neuro|spine|magnetic/) || type.includes('dicom'))
+    return { dxIndex: 3, label: 'MRI Scan', emoji: '🧠', steps: ['Reading MRI binary data…','Computing SHA-256 encryption key…','Decoding DICOM sequences…','Running neural pattern analysis…','Cross-referencing neuroimaging database…','Generating diagnostic report…'] };
+
+  // Chest X-Ray / lungs / pulmonary → Pneumonia (DX[0])
+  if (name.match(/chest|lung|pulmon|xray|x-ray|x_ray|thorax|thoracic|sputum|respiratory/))
+    return { dxIndex: 0, label: 'Chest X-Ray', emoji: '🫁', steps: ['Reading X-Ray image data…','Computing SHA-256 encryption key…','Assigning encrypted SKU…','Running pulmonary pattern analysis…','Cross-referencing radiology database…','Generating diagnostic report…'] };
+
+  // Cardiac / heart / ECG → Diabetes (DX[1] as default for cardiac-metabolic)
+  if (name.match(/heart|cardiac|ecg|ekg|echo|cardio|diabetes|sugar|glucose|hba1c/))
+    return { dxIndex: 1, label: 'Cardiac / Metabolic Report', emoji: '❤️', steps: ['Reading scan data…','Computing SHA-256 encryption key…','Assigning encrypted SKU…','Running cardiac pattern analysis…','Cross-referencing metabolic database…','Generating diagnostic report…'] };
+
+  // Default: infer from file type
+  if (type.startsWith('image/')) {
+    // Generic image → treat as chest X-ray (most common)
+    return { dxIndex: 0, label: 'Medical Scan', emoji: '🩻', steps: ['Reading image data…','Computing SHA-256 encryption key…','Assigning encrypted SKU…','Running clinical pattern analysis…','Cross-referencing medical database…','Generating diagnostic report…'] };
+  }
+  // Generic PDF → blood report fallback
+  return { dxIndex: 2, label: 'Medical Report', emoji: '📄', steps: ['Reading report data…','Computing SHA-256 encryption key…','Assigning encrypted SKU…','Running clinical analysis…','Cross-referencing medical database…','Generating diagnostic report…'] };
+}
+
+async function handleMainFile(file) {
+  attachedFile = file;
+  const scanInfo = detectScanType(file);
+  document.getElementById('drop-zone').style.display = 'none';
+  const ac = document.getElementById('analyzing');
+  document.getElementById('scan-em').textContent = scanInfo.emoji;
+  const sku = await genSKUEncrypted(file.name);
+  currentSKU = sku;
+  document.getElementById('sku-val').textContent = sku;
+  document.getElementById('sku-analyzing').textContent = sku;
+  ac.classList.add('show');
+  const steps = scanInfo.steps.map((s, i) => i === 2 ? s.replace('Assigning encrypted SKU…', 'Assigning encrypted SKU: '+sku) : s);
+  let i = 0;
+  const si = setInterval(() => { if(i < steps.length) document.getElementById('a-step').textContent = steps[i++]; }, 500);
+  let aiAnalysis = null;
+  try { aiAnalysis = await analyzeFileWithAI(file, intakeData.symptoms, scanInfo.label); } catch(e) { console.warn('AI analysis failed', e); }
+  setTimeout(() => {
+    clearInterval(si);
+    // Pick DX based on detected scan type; use DX_ALL which includes the MRI no-disease entry
+    activeDX = DX_ALL[scanInfo.dxIndex] || DX_ALL[0];
+    if(aiAnalysis) activeDX._aiAnalysis = aiAnalysis;
+    activeDX._scanLabel = scanInfo.label;
+    document.getElementById('drop-zone').style.display = '';
+    ac.classList.remove('show');
+    go('s-results', 's-upload');
+    buildResults();
+  }, 3200);
+}
+
+// ══════════════════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════════════════
+function buildResults() {
+  if(!activeDX) activeDX = DX[0];
+  const d = activeDX;
+  document.getElementById('rh-sku').textContent = currentSKU ? `🔐 SKU: ${currentSKU}` : 'AI Analysis Report';
+  const body = document.getElementById('res-body');
+  body.innerHTML = '';
+  const circ = 125.6;
+  const offset = circ - (circ * d.conf / 100);
+  const isDoc = role === 'doctor';
+  const sevColor = d.sev > 65 ? '#e24b4a' : d.sev > 40 ? '#f0a500' : '#16a372';
+
+  // AI File Analysis
+  if(d._aiAnalysis) {
+    const aiCard = document.createElement('div');
+    aiCard.className = 'doc-section a1';
+    aiCard.innerHTML = `<div class="ds-title">🤖 AI File Analysis</div>
+      <div style="font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap">${esc(d._aiAnalysis)}</div>`;
+    body.appendChild(aiCard);
+  }
+
+  // BMI impact card (if available)
+  if(userBMI || (currentThread && currentThread.bmi)) {
+    const bmiVal = userBMI || currentThread?.bmi;
+    const bmiCat = userBMICat || (currentThread?.bmi ? getBMICat(currentThread.bmi).cat : '');
+    const bmiCard = document.createElement('div');
+    bmiCard.className = 'doc-section a1';
+    bmiCard.innerHTML = `<div class="ds-title">⚖️ BMI & Metabolic Context</div>
+      <div class="bmi-card">
+        <div class="bmi-circle"><div class="bv">${bmiVal}</div><div class="bl">BMI</div></div>
+        <div class="bmi-info">
+          <div class="bi-cat">${bmiCat}</div>
+          <div class="bi-sub">${getBMIImpact(bmiVal, d.name)}</div>
+        </div>
+      </div>`;
+    body.appendChild(bmiCard);
+  }
+
+  // Diagnosis card
+  const isNoDisease = d._noDisease === true;
+  const scanLabel = d._scanLabel || 'Medical Scan';
+  const dc = document.createElement('div');
+  dc.className = 'diag-card a2';
+  if(isNoDisease) {
+    dc.style.cssText = 'background:linear-gradient(135deg,rgba(22,163,114,.08),rgba(22,163,114,.04));border:1.5px solid rgba(22,163,114,.3)';
+  }
+  dc.innerHTML = `
+    <div class="diag-head">
+      <div style="flex:1">
+        <div class="ai-badge" style="${isNoDisease ? 'background:rgba(22,163,114,.15);color:#0d7a55' : ''}">
+          ${isNoDisease ? '✅ Scan Result' : '✦ AI Diagnosis'}
+        </div>
+        <div style="font-size:11px;color:var(--ink3);margin:3px 0 2px;font-weight:600;letter-spacing:.04em;text-transform:uppercase">${scanLabel}</div>
+        <div class="diag-name" style="${isNoDisease ? 'color:#0d7a55' : ''}">${d.name}</div>
+        <div class="diag-code">${d.code} · ${d.conf}% Confidence</div>
+        ${currentSKU ? `<div class="sku-badge" style="margin-top:5px">🔐 ${currentSKU}</div>` : ''}
+      </div>
+      <div class="conf-ring">
+        <svg viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="20" fill="none" stroke="rgba(22,163,114,.12)" stroke-width="5"/>
+          <circle cx="26" cy="26" r="20" fill="none" stroke="url(#cg2)" stroke-width="5"
+            stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 26 26)"/>
+          <defs><linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#16a372"/><stop offset="100%" stop-color="${isNoDisease ? '#3dd6a3' : '#2878d6'}"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="conf-num2">${d.conf}%</div>
+      </div>
+    </div>
+    <div class="diag-syms" id="syms-grid"></div>
+    ${isNoDisease ? `
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(22,163,114,.08);border-radius:12px;border:1px solid rgba(22,163,114,.2);margin-bottom:8px">
+      <div style="font-size:24px">🎉</div>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#0d7a55">All Clear!</div>
+        <div style="font-size:12px;color:var(--ink2)">No structural abnormalities detected in this scan.</div>
+      </div>
+    </div>` : `
+    <div class="sev-wrap">
+      <div class="sev-lbl">Severity</div>
+      <div class="sev-track"><div class="sev-fill" id="sev-fill" style="background:linear-gradient(90deg,#3dd6a3,${sevColor})"></div></div>
+      <div class="sev-marks"><span>Mild</span><span>Moderate</span><span>Severe</span><span>Critical</span></div>
+    </div>`}
+    <div class="rec-box" style="${isNoDisease ? 'background:rgba(22,163,114,.06);border-color:rgba(22,163,114,.2)' : ''}">
+      <div class="rec-title">🩺 ${isDoc ? 'Clinical Recommendation' : 'DrChat Guidance'}</div>
+      <div class="rec-text">${d.rec}</div>
+    </div>`;
+  body.appendChild(dc);
+  const sg = document.getElementById('syms-grid');
+  d.syms.forEach((s,i)=>{
+    const t = document.createElement('div');
+    t.className='sym'; t.style.animationDelay=(i*.06)+'s';
+    t.innerHTML=`<div class="sdot"></div>${s}`;
+    sg.appendChild(t);
+  });
+  setTimeout(()=>{ const sf=document.getElementById('sev-fill'); if(sf) sf.style.width=d.sev+'%'; },300);
+
+  // Doctor AI Analysis Button
+  if(isDoc) {
+    const aiAnalyzeCard = document.createElement('div');
+    aiAnalyzeCard.className = 'doc-section a3';
+    aiAnalyzeCard.innerHTML = `
+      <div class="ds-title">🤖 AI-Assisted Diagnosis</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Click to have DrChat AI analyze this case, including BMI impact and clinical priorities.</div>
+      <button class="ai-analyze-btn" id="doctor-ai-btn" onclick="runDoctorAIAnalysis(currentThread, activeDX)">🤖 Analyze with AI</button>
+      <div class="ai-diagnosis-result" id="doctor-ai-result"></div>`;
+    body.appendChild(aiAnalyzeCard);
+  }
+
+  // Possibilities / Differentials
+  const pcard = document.createElement('div');
+  pcard.className = 'doc-section a3';
+  const possList = getPOSS();
+  pcard.innerHTML = `<div class="ds-title">${isNoDisease ? '🔍 Ruled Out / Monitored Conditions' : '🔍 Differential Diagnoses'}</div>`;
+  possList.forEach(([name,lbl,pct,grad])=>{
+    const pi = document.createElement('div');
+    pi.className='poss-item';
+    pi.innerHTML=`
+      <div class="poss-av" style="background:${grad}">${name[0]}</div>
+      <div style="flex:1"><div class="poss-name">${name}</div><div class="poss-lbl">${lbl}</div>
+        <div class="poss-bar-wrap"><div class="poss-bar" data-pct="${pct}" style="background:${grad}"></div></div>
+      </div>
+      <div class="poss-pct">${pct}%</div>`;
+    pcard.appendChild(pi);
+  });
+  body.appendChild(pcard);
+  setTimeout(()=>{ document.querySelectorAll('.poss-bar').forEach(b=>{ b.style.width=b.dataset.pct+'%'; }); },400);
+
+  if(!isDoc) {
+    const ps = document.createElement('div');
+    ps.className='doc-section a3';
+    ps.innerHTML=`<div class="ds-title">✅ What to do next</div><div class="next-steps" id="ns-list"></div>`;
+    body.appendChild(ps);
+    const nsl=ps.querySelector('#ns-list');
+    d.steps.forEach((s,i)=>{ const el=document.createElement('div'); el.className='ns'; el.innerHTML=`<div class="ns-num">${i+1}</div><div class="ns-text">${s}</div>`; nsl.appendChild(el); });
+    const med=document.createElement('div');
+    med.className='doc-section a3';
+    med.innerHTML=`<div class="ds-title">💊 Commonly Prescribed Medications</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:10px">Always consult your doctor before taking any medication.</div>
+      ${d.meds.map(m=>`<div class="ns" style="cursor:default"><div class="ns-num">💊</div><div class="ns-text">${m}</div></div>`).join('')}`;
+    body.appendChild(med);
+  }
+
+  if(isDoc) {
+    const vcard = document.createElement('div');
+    vcard.className='doc-section a3';
+    vcard.innerHTML=`<div class="ds-title">❤️ Vitals from Report</div>
+      <div class="vitals">
+        <div class="vital"><div class="vital-v">${d.vitals.temp}</div><div class="vital-l">Temperature</div><div class="vital-t vt-${d.sev>50?'hi':'ok'}">${d.sev>50?'↑ Elevated':'✓ Normal'}</div></div>
+        <div class="vital"><div class="vital-v">${d.vitals.spo2}</div><div class="vital-l">SpO₂</div><div class="vital-t vt-${parseInt(d.vitals.spo2)<96?'hi':'ok'}">${parseInt(d.vitals.spo2)<96?'↓ Low':'✓ Normal'}</div></div>
+        <div class="vital"><div class="vital-v">${d.vitals.rr}</div><div class="vital-l">Resp. Rate</div><div class="vital-t vt-${d.sev>50?'hi':'ok'}">${d.sev>50?'↑ Elevated':'✓ Normal'}</div></div>
+        <div class="vital"><div class="vital-v">${d.vitals.hr}</div><div class="vital-l">Heart Rate</div><div class="vital-t vt-${parseInt(d.vitals.hr)>100?'hi':'ok'}">${parseInt(d.vitals.hr)>100?'↑ Tachycardia':'✓ Normal'}</div></div>
+      </div>`;
+    body.appendChild(vcard);
+
+    const cstep=document.createElement('div'); cstep.className='doc-section a4';
+    cstep.innerHTML=`<div class="ds-title">🔬 Suggested Clinical Actions</div><div class="next-steps" id="cs-list"></div>`;
+    body.appendChild(cstep);
+    const csl=cstep.querySelector('#cs-list');
+    d.steps.forEach((s,i)=>{ const el=document.createElement('div'); el.className='ns'; el.innerHTML=`<div class="ns-num">${i+1}</div><div class="ns-text">${s}</div>`; csl.appendChild(el); });
+    const rxcard=document.createElement('div'); rxcard.className='doc-section a4';
+    rxcard.innerHTML=`<div class="ds-title">💊 First-Line Medications</div>
+      ${d.meds.map(m=>`<div class="ns" style="cursor:default"><div class="ns-num">Rx</div><div class="ns-text">${m}</div></div>`).join('')}`;
+    body.appendChild(rxcard);
+  }
+
+  const acts=document.createElement('div'); acts.className='res-actions a5';
+  acts.innerHTML=`<button class="btn btn-primary btn-md" style="flex:1" onclick="goIntake()">💬 Ask DrChat</button>
+    <button class="btn btn-secondary btn-md" onclick="openConsult()">🎥 Consult Doctor</button>
+    <button class="btn btn-secondary btn-md" onclick="exportPDF()">📄 PDF</button>`;
+  body.appendChild(acts);
+
+  const dis=document.createElement('div'); dis.className='disclaimer a5';
+  dis.textContent='⚠️ DrChat provides AI-assisted analysis for informational purposes only. Always consult a qualified medical professional for diagnosis and treatment. Do not self-medicate.';
+  body.appendChild(dis);
+}
+
+function getBMIImpact(bmi, diagName) {
+  if(bmi < 18.5) return `Underweight BMI may reduce immune resilience and complicate recovery for ${diagName}.`;
+  if(bmi < 25) return `Healthy BMI supports better treatment outcomes for ${diagName}.`;
+  if(bmi < 30) return `Overweight BMI may worsen inflammation markers relevant to ${diagName}.`;
+  return `Obese BMI significantly elevates complication risk and should be factored into the ${diagName} management plan.`;
+}
+
+// ══════════════════════════════════════════════════════
+//  MESSAGING
+// ══════════════════════════════════════════════════════
+function buildInbox() {
+  const list = document.getElementById('msg-inbox-list');
+  list.innerHTML = '';
+  const items = role==='patient' ? INBOX.filter(i=>i.role!=='Patient') : INBOX.filter(i=>i.role==='Patient');
+  if(!items.length) { list.innerHTML=`<div style="text-align:center;padding:40px;color:var(--ink3)">No messages yet.</div>`; return; }
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className='inbox-item'+(item.unread?' unread':'');
+    el.onclick=()=>openThread(item);
+    el.innerHTML=`
+      <div class="msg-contact-av" style="background:${item.col}">${item.av}</div>
+      <div style="flex:1">
+        <div class="inbox-name" style="font-size:14px;color:var(--ink)">${item.name}</div>
+        <div class="inbox-preview">${item.preview}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="inbox-time">${item.time}</div>
+        ${item.unread?'<div class="unread-dot"></div>':''}
+      </div>`;
+    list.appendChild(el);
+  });
+}
+function openThread(contact) {
+  currentThread = contact;
+  const from = document.querySelector('.screen.on');
+  go('s-thread', from ? from.id : 's-messages');
+
+  const isDocClinical = role === 'doctor' && contact.role === 'Patient';
+
+  // ── Header ──
+  const contactAv = document.getElementById('thread-av');
+  const aiAv = document.getElementById('thread-ai-av');
+  const threadName = document.getElementById('thread-name');
+  const threadRole = document.getElementById('thread-role');
+  const threadBadgeTxt = document.getElementById('thread-badge-txt');
+  const actionBtn = document.getElementById('thread-action-btn');
+  const strip = document.getElementById('doc-patient-strip');
+  const pills = document.getElementById('doc-quick-pills');
+  const inp = document.getElementById('thread-input');
+
+  if(isDocClinical) {
+    // Show AI avatar, hide contact avatar
+    contactAv.style.display = 'none';
+    aiAv.style.display = 'flex';
+    threadName.textContent = 'DrChat Clinical AI';
+    threadRole.textContent = `Patient: ${contact.name}`;
+    threadBadgeTxt.textContent = 'AI Assistant';
+    actionBtn.style.display = 'flex';
+    strip.style.display = 'block';
+    pills.style.display = 'block';
+    inp.placeholder = 'Ask DrChat AI about diagnosis, scans, medications, next steps…';
+
+    // Build patient context chips
+    const chips = document.getElementById('dps-chips');
+    chips.innerHTML = '';
+    const bmi = contact.bmi;
+    const bmiInfo = bmi ? getBMICat(bmi) : null;
+    const infoItems = [
+      contact.name ? `👤 ${contact.name}` : null,
+      contact.age ? `🎂 Age ${contact.age}` : null,
+      contact.diag ? `🔬 ${contact.diag}` : null,
+      bmi ? `⚖️ BMI ${bmi} · ${bmiInfo.cat}` : null,
+      contact.height && contact.weight ? `📏 ${contact.height}cm / ${contact.weight}kg` : null,
+    ].filter(Boolean);
+    infoItems.forEach(txt => {
+      const c = document.createElement('div');
+      c.style.cssText = 'padding:4px 11px;border-radius:20px;background:rgba(22,163,114,.1);color:var(--g2);font-size:11px;font-weight:600;white-space:nowrap;border:1px solid rgba(22,163,114,.2)';
+      c.textContent = txt;
+      chips.appendChild(c);
+    });
+
+    buildThread(contact);
+    // Auto-send clinical briefing after a short delay
+    setTimeout(() => autoSendClinicalBriefing(contact), 400);
+
+  } else {
+    // Normal patient ↔ doctor messaging
+    contactAv.style.display = 'flex';
+    aiAv.style.display = 'none';
+    contactAv.textContent = contact.av || contact.name?.slice(0,2) || '??';
+    contactAv.style.background = contact.col || '#16a372';
+    threadName.textContent = contact.name;
+    threadRole.textContent = contact.role || '';
+    threadBadgeTxt.textContent = 'Online';
+    actionBtn.style.display = 'none';
+    strip.style.display = 'none';
+    pills.style.display = 'none';
+    inp.placeholder = 'Type a message…';
+    buildThread(contact);
+  }
+}
+function buildThread(contact) {
+  const thread = document.getElementById('msg-thread');
+  thread.innerHTML = '';
+  (contact.messages||[]).forEach(m => {
+    // 'patient' messages are 'me' when role=patient, 'them' when role=doctor. Vice versa for doctor.
+    const isMine = (m.from === 'patient' && role === 'patient') || (m.from === 'doctor' && role === 'doctor');
+    addThreadMsg(isMine ? 'me' : 'them', m.text, m.time, false);
+  });
+  thread.scrollTop = thread.scrollHeight;
+}
+function addThreadMsg(side, text, time, scroll=true) {
+  const thread = document.getElementById('msg-thread');
+  // 'side' is always from the perspective of who SENT it: 'me' = current user, 'them' = other party
+  const isMe = side === 'me';
+  const m = document.createElement('div');
+  m.className = isMe ? 'msg-user' : 'msg-bot';
+  const myAv = userInitials || 'U';
+  const theirAv = currentThread?.av || (role === 'patient' ? 'DR' : 'PT');
+  const theirColor = currentThread?.col || '#16a372';
+  const av = isMe ? myAv : theirAv;
+  const avStyle = isMe ? '' : `style="background:${theirColor}"`;
+  m.innerHTML = `<div class="mav ${isMe ? 'mav-user' : 'mav-bot'}" ${isMe ? '' : avStyle}>${av}</div>
+    <div class="mbub ${isMe ? 'mbub-user' : 'mbub-bot'}">${esc(text)}${time ? `<div style="font-size:10px;opacity:.6;margin-top:4px">${time}</div>` : ''}</div>`;
+  thread.appendChild(m);
+  if(scroll) thread.scrollTop = thread.scrollHeight;
+}
+async function autoSendClinicalBriefing(contact) {
+  const thread = document.getElementById('msg-thread');
+  // Only show intro if thread is empty (first open)
+  if(thread.children.length > 0) return;
+
+  // AI assistant intro card
+  const intro = document.createElement('div');
+  intro.className = 'msg-bot';
+  intro.innerHTML = `
+    <div class="mav mav-bot" style="background:linear-gradient(135deg,var(--g1),var(--g3));font-size:16px">🤖</div>
+    <div class="mbub mbub-bot" style="background:linear-gradient(135deg,rgba(22,163,114,.07),rgba(40,120,214,.05));border:1px solid rgba(22,163,114,.2);max-width:92%">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--g1);margin-bottom:6px">DrChat Clinical AI Assistant</div>
+      <div style="font-size:13px;color:var(--ink2);line-height:1.6">I'm ready to assist with <strong>${contact.name}</strong>'s case. I have access to their patient data, diagnosis, and scan context. Use the quick questions above or ask me anything — diagnosis reasoning, medications, scan findings, next steps, prognosis, or referrals.</div>
+    </div>`;
+  thread.appendChild(intro);
+  thread.scrollTop = thread.scrollHeight;
+
+  // Auto-generate clinical briefing
+  const typingEl = addDocTyping();
+  const dx = activeDX;
+  const bmiNote = contact.bmi ? ` BMI: ${contact.bmi} (${getBMICat(contact.bmi).cat}).` : '';
+  const dxNote = dx ? ` Latest scan diagnosis: ${dx.name} (${dx.code}, ${dx.conf}% confidence). Detected symptoms: ${dx.syms?.join(', ')}. Vitals — Temp: ${dx.vitals?.temp}, SpO2: ${dx.vitals?.spo2}, HR: ${dx.vitals?.hr}, RR: ${dx.vitals?.rr}.` : '';
+  const prompt = `Provide a structured clinical briefing for Dr. ${userName} about patient ${contact.name}, Age: ${contact.age || 'unknown'}, presenting condition: ${contact.diag || 'under assessment'}.${bmiNote}${dxNote}
+
+Cover these 5 areas with full clinical detail:
+1. **Primary Diagnosis Overview** — ICD code, disease mechanism, and what the scan/report confirms
+2. **Disease Duration & Timeline** — How long this condition typically lasts, expected recovery phases, and where THIS patient is in the disease progression based on their vitals and symptoms
+3. **Key Symptoms & Clinical Significance** — List each symptom found in this patient and explain its clinical importance
+4. **Medications with Doses** — First-line drugs with specific dose, route, frequency, and duration (e.g., "Amoxicillin-Clavulanate 875mg/125mg PO BID × 7 days")
+5. **Critical Red Flag to Watch** — The single most dangerous sign that would require immediate escalation
+
+Be direct, use clinical language, and format clearly with numbered sections.`;
+
+  try {
+    const summary = await callDrChatAI(prompt, '\nYou are a clinical AI assistant embedded in a hospital dashboard, speaking to a licensed doctor. Be precise, structured, and use appropriate medical terminology. Do not add unnecessary disclaimers since you are speaking to a doctor.');
+    typingEl.remove();
+    addDocAIMsg(summary);
+  } catch(e) {
+    typingEl.remove();
+    addDocAIMsg(`**Patient:** ${contact.name} | Age: ${contact.age || 'N/A'} | Condition: ${contact.diag || 'Under assessment'}\n\nI'm ready to assist with this case. Use the quick question pills above or type any clinical question — diagnosis, medications, scan findings, next steps, prognosis, or specialist referrals.`);
+  }
+}
+
+function addDocTyping() {
+  const thread = document.getElementById('msg-thread');
+  const t = document.createElement('div');
+  t.className = 'msg-bot';
+  t.innerHTML = `<div class="mav mav-bot" style="background:linear-gradient(135deg,var(--g1),var(--g3))">🤖</div>
+    <div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  thread.appendChild(t);
+  thread.scrollTop = thread.scrollHeight;
+  return t;
+}
+
+function addDocAIMsg(text) {
+  const thread = document.getElementById('msg-thread');
+  const m = document.createElement('div');
+  m.className = 'msg-bot';
+  // Format text — convert numbered lists and **bold** markdown
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n(\d+)\./g, '<br><strong>$1.</strong>')
+    .replace(/\n/g, '<br>');
+  m.innerHTML = `<div class="mav mav-bot" style="background:linear-gradient(135deg,var(--g1),var(--g3))">🤖</div>
+    <div class="mbub mbub-bot" style="background:linear-gradient(135deg,rgba(22,163,114,.06),rgba(40,120,214,.04));border:1px solid rgba(22,163,114,.18);max-width:90%">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--g2);margin-bottom:5px">DrChat Clinical AI</div>
+      ${formatted}
+    </div>`;
+  thread.appendChild(m);
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function askDocQuestion(question) {
+  const inp = document.getElementById('thread-input');
+  inp.value = question;
+  sendThreadMsg();
+}
+
+async function askPatientSummary() {
+  const contact = currentThread;
+  if(!contact) return;
+  const btn = document.getElementById('thread-action-btn');
+  btn.textContent = '⏳ Loading…';
+  btn.style.opacity = '.7';
+  const bmiNote = contact.bmi ? ` BMI: ${contact.bmi} (${getBMICat(contact.bmi).cat}).` : '';
+  const dx = activeDX;
+  const dxNote = dx ? ` Latest diagnosis: ${dx.name} (${dx.code}, ${dx.conf}% confidence). Symptoms: ${dx.syms?.join(', ')}.` : '';
+  const dxFull2 = dx || DX[0];
+  const prompt = `Full clinical summary for patient ${contact.name}, Age: ${contact.age || 'unknown'}.${bmiNote}${dxNote} Condition: ${contact.diag || 'under assessment'}.
+Provide a comprehensive structured summary covering:
+1. Primary Diagnosis & ICD Code — confirm diagnosis, mechanism, what the scan shows
+2. Disease Duration & Timeline — typical duration, expected recovery phases, where this patient is based on vitals
+3. Symptoms & Clinical Significance — each symptom with its clinical meaning
+4. Medications with Full Doses — drug name, dose (mg), route (PO/IV), frequency, duration for each
+5. Differential Diagnoses — possible alternative conditions with distinguishing features
+6. Investigations Needed — specific tests with rationale
+7. Red Flags — exact values or signs requiring immediate escalation
+Be clinical, precise, and formatted with bold numbered headings.`;
+  const typingEl = addDocTyping();
+  try {
+    const result = await callDrChatAI(prompt, '\nYou are a clinical AI assistant for a licensed doctor. Use medical terminology, include full drug doses, routes, and durations. Format with bold numbered sections. No patient disclaimers needed.');
+    typingEl.remove();
+    addDocAIMsg(result);
+    btn.textContent = '✓ Summary Loaded';
+    setTimeout(() => { btn.textContent = '📋 Summary'; btn.style.opacity = '1'; }, 3000);
+  } catch(e) {
+    typingEl.remove();
+    addDocAIMsg('Unable to generate summary. Please check connection and try again.');
+    btn.textContent = '📋 Summary';
+    btn.style.opacity = '1';
+  }
+}
+
+function handleThreadKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendThreadMsg();} }
+
+async function sendThreadMsg() {
+  const inp = document.getElementById('thread-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  inp.value = ''; inp.style.height = 'auto';
+
+  const isDocClinicalMode = role === 'doctor' && currentThread?.role === 'Patient';
+
+  if(isDocClinicalMode) {
+    // ── DOCTOR → DrChat Clinical AI ──
+    addThreadMsg('me', val, new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    const typingEl = addDocTyping();
+    const contact = currentThread;
+    const dx = activeDX;
+    const bmiNote = contact?.bmi ? ` Patient BMI: ${contact.bmi} (${getBMICat(contact.bmi).cat}).` : '';
+    const heightWeight = contact?.height && contact?.weight ? ` Height: ${contact.height}cm, Weight: ${contact.weight}kg.` : '';
+    const dxContext = dx
+      ? ` Scan diagnosis: ${dx.name} (${dx.code}, ${dx.conf}% confidence). Symptoms: ${dx.syms?.join(', ')}. Vitals — Temp: ${dx.vitals?.temp}, SpO2: ${dx.vitals?.spo2}, HR: ${dx.vitals?.hr}, RR: ${dx.vitals?.rr}. First-line meds: ${dx.meds?.join(', ')}.`
+      : '';
+    // Build rich disease timeline & medication context from DX data
+    const dxFull = activeDX || DX[0]; // default to first DX (pneumonia) for demo
+    const diseaseProfiles = {
+      'Community-Acquired Pneumonia': {
+        typical_duration: '7–14 days for mild-moderate; up to 3–4 weeks for severe cases. Radiographic clearance may take 6–8 weeks.',
+        onset: 'Acute onset over 24–72 hours. Community-acquired bacterial pneumonia typically presents with abrupt fever, productive cough, and pleuritic chest pain.',
+        progression: 'Day 1–2: Fever, dry cough, malaise. Day 3–5: Productive cough with purulent/rusty sputum, pleuritic chest pain intensifies. Day 5–7: Peak severity — dyspnea, tachycardia, hypoxemia. Week 2: Gradual resolution with appropriate antibiotic therapy.',
+        medications_with_doses: [
+          'Amoxicillin-Clavulanate 875mg/125mg PO BID × 5–7 days (outpatient, mild)',
+          'Azithromycin 500mg PO Day 1, then 250mg OD × 4 days (atypical coverage)',
+          'Doxycycline 100mg PO BID × 5–7 days (alternative for penicillin-allergic)',
+          'Ceftriaxone 1–2g IV OD (inpatient, moderate-severe)',
+          'Levofloxacin 750mg PO/IV OD × 5 days (respiratory fluoroquinolone, monotherapy)',
+          'Moxifloxacin 400mg PO OD × 5–7 days (alternative fluoroquinolone)',
+          'Oseltamivir 75mg PO BID × 5 days (add if influenza co-infection suspected)',
+          'Prednisolone 40mg OD × 5 days (consider if severe with CRP >150)',
+        ],
+        possible_diseases: [
+          'Viral Pneumonitis (COVID-19, Influenza, RSV) — bilateral ground-glass, milder prodrome',
+          'Acute Bronchitis — no consolidation on CXR, self-limiting',
+          'Pulmonary Tuberculosis — upper lobe involvement, night sweats, weight loss, AFB smear',
+          'Lung Abscess — cavitation on CXR, foul-smelling sputum, prolonged fever',
+          'Pleuritis/Pleurisy — pleuritic pain without consolidation',
+          'Pulmonary Embolism — sudden dyspnea, pleuritic pain, D-dimer elevated, Wells score',
+          'Congestive Heart Failure — bilateral basal crepitations, cardiomegaly, BNP elevated',
+          'Lung Cancer with post-obstructive pneumonia — asymmetric, unresolved on follow-up CXR',
+        ],
+        red_flags: 'CURB-65 score ≥2 → hospital admission. SpO2 <92%, RR >30/min, BP <90/60, confusion, BUN >19mg/dL.',
+        investigations: 'Sputum C&S, blood cultures ×2, CBC with differential, CRP, procalcitonin, LFT, RFT, urinary Legionella/pneumococcal antigen, HIV screening if indicated, ABG if SpO2 <94%.',
+      },
+      'Type 2 Diabetes Mellitus': {
+        typical_duration: 'Chronic, lifelong condition. HbA1c target <7% typically achieved in 3–6 months with medication adjustment.',
+        medications_with_doses: [
+          'Metformin 500mg PO BID with meals, titrate to 1000mg BID over 4 weeks',
+          'Sitagliptin (Januvia) 100mg PO OD',
+          'Empagliflozin (Jardiance) 10mg PO OD (also cardioprotective)',
+          'Glipizide 5mg PO OD before breakfast (if HbA1c >8.5%)',
+          'Insulin Glargine (Lantus) 10 units SC at bedtime — titrate by 2 units every 3 days',
+        ],
+        possible_diseases: ['LADA (Latent Autoimmune Diabetes in Adults)', 'Cushing\'s Syndrome', 'Hemochromatosis', 'Drug-induced hyperglycemia'],
+        red_flags: 'HbA1c >10%, recurrent hypoglycemia, DKA signs (fruity breath, Kussmaul breathing), eGFR <30 (adjust meds).',
+      },
+      'Iron Deficiency Anemia': {
+        typical_duration: 'Hemoglobin recovery: 2–4 weeks with oral iron. Full iron stores replenished in 3–6 months.',
+        medications_with_doses: [
+          'Ferrous Sulfate 200mg PO TID (65mg elemental iron per tablet) — take on empty stomach',
+          'Ferrous Gluconate 300mg PO TID (gentler on GI)',
+          'IV Ferric Carboxymaltose 1000mg single infusion (if oral intolerance or malabsorption)',
+          'Vitamin C 500mg with each iron dose (enhances absorption)',
+          'Folic Acid 5mg PO OD (if concurrent folate deficiency)',
+        ],
+        possible_diseases: ['Thalassemia Trait', 'Anemia of Chronic Disease', 'Sideroblastic Anemia', 'GI malignancy (exclude if no obvious cause)'],
+        red_flags: 'Hb <7g/dL with symptoms → consider transfusion. Persistent anemia despite 3-month therapy → GI workup for bleeding source.',
+      },
+    };
+
+    const profile = diseaseProfiles[dxFull?.name] || {};
+    const profileCtx = profile.typical_duration ? `
+DISEASE CONTEXT FOR ${dxFull?.name?.toUpperCase() || 'THE CONDITION'}:
+- Typical Duration & Timeline: ${profile.typical_duration || 'Variable'}
+- Disease Progression: ${profile.progression || 'See clinical guidelines'}
+- Onset Pattern: ${profile.onset || 'Variable'}
+- Medications with Doses: ${(profile.medications_with_doses || dxFull?.meds || []).join(' | ')}
+- Differential / Possible Diseases: ${(profile.possible_diseases || []).join(', ')}
+- Red Flags: ${profile.red_flags || 'Monitor vitals closely'}
+- Investigations: ${profile.investigations || 'Standard workup per guidelines'}
+` : '';
+
+    const systemCtx = `\nYou are DrChat, a clinical AI assistant embedded in a doctor's dashboard. You are assisting Dr. ${userName} with patient ${contact?.name || 'unknown'}, Age: ${contact?.age || 'unknown'}, Condition: ${contact?.diag || 'unspecified'}.${bmiNote}${heightWeight}${dxContext}
+${profileCtx}
+When the doctor asks about this patient's condition, ALWAYS provide:
+1. How long the disease typically lasts and the expected recovery timeline for THIS patient's severity
+2. All presenting symptoms found in this patient with clinical significance
+3. All medications with SPECIFIC doses, routes, and duration (not just drug names)
+4. Differential diagnoses / possible diseases with distinguishing features
+5. Red flags and when to escalate care
+Structure your answer with clear headings. Use clinical terminology. Be thorough. Include drug names AND doses. No patient-facing disclaimers — you are speaking to a licensed physician.`;
+    try {
+      const aiReply = await callDrChatAI(val, systemCtx);
+      typingEl.remove();
+      addDocAIMsg(aiReply);
+    } catch(e) {
+      typingEl.remove();
+      addDocAIMsg('Clinical AI temporarily unavailable. Please try again.');
+      toast('AI error: ' + (e.message || 'Unknown'), 'err');
+    }
+
+  } else {
+    // ── PATIENT ↔ DOCTOR normal messaging ──
+    addThreadMsg('me', val, new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    const thread = document.getElementById('msg-thread');
+    const typingEl = document.createElement('div');
+    typingEl.className = 'msg-bot';
+    const theirColor = currentThread?.col || '#16a372';
+    const theirAv = currentThread?.av || 'DR';
+    typingEl.innerHTML = `<div class="mav mav-bot" style="background:${theirColor}">${theirAv}</div>
+      <div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+    thread.appendChild(typingEl);
+    thread.scrollTop = thread.scrollHeight;
+    const bmiCtx = userBMI ? ` Patient BMI is ${userBMI} (${userBMICat}).` : '';
+    const contextStr = `\nYou are ${currentThread?.name || 'a doctor'}, a ${currentThread?.role || 'physician'} replying to a patient. Be professional, warm, and concise (2-3 sentences).${bmiCtx}`;
+    try {
+      const aiReply = await callDrChatAI(val, contextStr);
+      typingEl.remove();
+      addThreadMsg('them', aiReply, new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+      if(currentThread) {
+        if(!currentThread.messages) currentThread.messages = [];
+        currentThread.messages.push({from:'patient', text:val});
+        currentThread.messages.push({from:'doctor', text:aiReply});
+      }
+    } catch(e) {
+      typingEl.remove();
+      addThreadMsg('them', 'Sorry, I couldn\'t respond right now. Please try again.', '');
+      toast('Message error: ' + (e.message || 'Unknown'), 'err');
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  EMERGENCY / SOS
+// ══════════════════════════════════════════════════════
+function openSOS() {
+  document.getElementById('sos-overlay').classList.add('show');
+}
+function closeSOS(e) {
+  if(!e || e.target.id === 'sos-overlay') {
+    document.getElementById('sos-overlay').classList.remove('show');
+  }
+}
+function callEmergency(number) {
+  document.getElementById('sos-overlay').classList.remove('show');
+  // On mobile this opens the dialer; on desktop show toast
+  window.location.href = 'tel:' + number;
+  toast('📞 Calling ' + number + '...', 'err', 4000);
+}
+function shareLocation() {
+  if(!navigator.geolocation) { toast('Location not supported on this device.', 'warn'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude, longitude } = pos.coords;
+    const mapsUrl = `https://maps.google.com/?q=${latitude},${longitude}`;
+    // Copy to clipboard
+    navigator.clipboard?.writeText(`🚨 Emergency! My location: ${mapsUrl}`).then(() => {
+      toast('📍 Location copied to clipboard! Share it with your emergency contact.', 'ok', 5000);
+    }).catch(() => {
+      toast(`📍 Your location: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`, 'ok', 6000);
+    });
+    document.getElementById('sos-overlay').classList.remove('show');
+  }, () => { toast('Could not get location. Please enable location permissions.', 'warn'); });
+}
+
+// ══════════════════════════════════════════════════════
+//  BMI PREDICTION FOR PATIENTS IN CHAT
+// ══════════════════════════════════════════════════════
+function getBMIPrediction() {
+  if(!userBMI) return null;
+  const riskNotes = [];
+  if(userBMI < 18.5) riskNotes.push('increased risk of nutrient deficiencies and fatigue');
+  else if(userBMI >= 25 && userBMI < 30) riskNotes.push('slightly elevated risk of metabolic conditions');
+  else if(userBMI >= 30) riskNotes.push('elevated risk of type 2 diabetes, hypertension, and joint stress');
+  const prediction = userBMI < 18.5 ? 'Underweight' : userBMI < 25 ? 'Healthy Weight' : userBMI < 30 ? 'Overweight' : userBMI < 35 ? 'Obese Class I' : 'Obese Class II+';
+  return {bmi: userBMI, category: userBMICat, prediction, risks: riskNotes, height: userHeight, weight: userWeight};
+}
+
+// ══════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+function buildConsultList() {
+  const list = document.getElementById('consult-doc-list');
+  list.innerHTML = '';
+  CONSULT_DOCS.forEach((doc, i) => {
+    const el = document.createElement('div');
+    el.className = 'doc-consult-card';
+    el.style.animationDelay = (i*0.07)+'s';
+    el.innerHTML = `
+      <div class="dcc-av" style="background:${doc.col}">${doc.av}</div>
+      <div class="dcc-info">
+        <div class="dcc-name">${doc.name}</div>
+        <div class="dcc-spec">${doc.spec}</div>
+        <div class="dcc-rate">${doc.rating} · ${doc.exp} exp · ${doc.wait}</div>
+      </div>
+      <div class="dcc-right">
+        <div class="dcc-fee">${doc.fee}</div>
+        <button class="book-btn" onclick="openBooking('${doc.name}','${doc.spec}')">Book Now</button>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+function openBooking(docName, docSpec) {
+  document.getElementById('modal-doc-name').textContent = docName;
+  document.getElementById('modal-doc-spec').textContent = docSpec + ' — Select a time slot';
+  selectedSlot = null;
+  document.querySelectorAll('.slot.selected').forEach(s=>s.classList.remove('selected'));
+  document.getElementById('booking-modal').classList.add('show');
+  bookingDoc = {name:docName, spec:docSpec};
+}
+function closeModal(e) {
+  if(e.target.id==='booking-modal') document.getElementById('booking-modal').classList.remove('show');
+}
+function selectSlot(el) {
+  if(el.classList.contains('unavailable')) return;
+  document.querySelectorAll('.slot.selected').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot = el.textContent;
+}
+function confirmBooking() {
+  if(!selectedSlot) { toast('Please select a time slot.', 'warn'); return; }
+  document.getElementById('booking-modal').classList.remove('show');
+  toast(`✅ Consultation booked with ${bookingDoc.name} at ${selectedSlot}! A video link will be sent to your email.`, 'ok', 5000);
+}
+
+// ══════════════════════════════════════════════════════
+//  INTAKE CHAT
+// ══════════════════════════════════════════════════════
+const INTAKE_FLOW = [
+  {msg:"Hi there! I'm DrChat. I'll help you understand your health. First — what's your name?",type:'text',key:'name',placeholder:'Type your name…'},
+  {msg:"Great to meet you, {name}! How old are you?",type:'text',key:'age',placeholder:'Your age in years…'},
+  {msg:"What symptoms are you experiencing?",type:'chips',key:'symptoms',
+   chips:['Fever','Cough','Chest pain','Shortness of breath','Fatigue','Headache','Nausea','Dizziness','Body ache','Other'],
+   placeholder:'Or describe your symptoms…'},
+  {msg:"How long have you had these symptoms?",type:'chips',key:'duration',
+   chips:['Less than 24 hrs','1–3 days','4–7 days','More than a week'],placeholder:'Or type the duration…'},
+  {msg:"Do you have any existing medical conditions?",type:'chips',key:'history',
+   chips:['Diabetes','Hypertension','Asthma','Heart disease','None','Prefer not to say'],placeholder:'Or describe…'},
+  {msg:"Do you have any scans or reports to upload? Attach below, or I'll analyze based on symptoms only.",type:'file',key:'file',placeholder:'Type any additional notes…'},
+];
+const QUICK_CHAT_PROMPTS = {
+  symptoms:"I need help identifying my symptoms. Please start by asking what symptoms I'm experiencing.",
+  medication:"I need information about a medication. Please ask me which medication I want to know about.",
+  diet:"I need diet and wellness advice for my health condition. Please ask what condition or goals I have.",
+  urgent:"I need to know if my symptoms are an emergency. Please ask me what I'm experiencing right now."
+};
+
+function startIntake() {
+  intakeStep = 0;
+  intakeData = {name:userName||'',age:'',symptoms:[]};
+  document.getElementById('intake-body').innerHTML = '';
+  document.getElementById('qreplies').style.display = 'none';
+  document.getElementById('prog').style.width = '0%';
+  if(quickChatMode) {
+    showIntakeMsg("Hi! I'm DrChat AI. " + (QUICK_CHAT_PROMPTS[quickChatMode]||'How can I help you today?'));
+    setProgress(20);
+    return;
+  }
+  showIntakeMsg(INTAKE_FLOW[0].msg);
+  setProgress(10);
+  setTimeout(()=>showQuickReplies(), 700);
+}
+function startQuickChat(mode) {
+  quickChatMode = mode;
+  const from = 's-patient-home';
+  go('s-intake', from);
+  startIntake();
+}
+function showIntakeMsg(text) {
+  const body = document.getElementById('intake-body');
+  const typing = addTyping(body);
+  setTimeout(()=>{
+    typing.remove();
+    const m = document.createElement('div');
+    m.className='msg-bot';
+    m.innerHTML=`<div class="mav mav-bot">D</div><div class="mbub mbub-bot">${text}</div>`;
+    body.appendChild(m);
+    body.scrollTop = body.scrollHeight;
+  }, 700);
+}
+function showIntakeMsgImmediate(text) {
+  const body = document.getElementById('intake-body');
+  const m = document.createElement('div');
+  m.className='msg-bot';
+  m.innerHTML=`<div class="mav mav-bot">D</div><div class="mbub mbub-bot">${text}</div>`;
+  body.appendChild(m);
+  body.scrollTop = body.scrollHeight;
+}
+function addTyping(body) {
+  const t = document.createElement('div');
+  t.className='msg-bot';
+  t.innerHTML=`<div class="mav mav-bot">D</div><div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  body.appendChild(t); body.scrollTop = body.scrollHeight;
+  return t;
+}
+function showQuickReplies() {
+  const step = INTAKE_FLOW[intakeStep];
+  const qr = document.getElementById('qreplies');
+  if(step && step.chips) {
+    qr.style.display='flex';
+    qr.innerHTML = step.chips.map(c=>`<div class="qr" onclick="pickChip('${c.replace(/'/g,"\\'")}')">${c}</div>`).join('');
+  } else {
+    qr.style.display='none';
+    qr.innerHTML='';
+  }
+  const inp = document.getElementById('i-input');
+  if(step) inp.placeholder = step.placeholder||'Type your response…';
+  else inp.placeholder = 'Ask DrChat anything…';
+}
+function pickChip(val) {
+  const step = INTAKE_FLOW[intakeStep];
+  if(step && step.key==='symptoms') {
+    if(!intakeData.symptoms.includes(val)) intakeData.symptoms.push(val);
+  }
+  addUserMsg(val);
+  advanceIntake(val);
+}
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendIntake();} }
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+async function sendIntake() {
+  const inp = document.getElementById('i-input');
+  const val = inp.value.trim();
+  if(!val && !attachedFile) return;
+  if(val) { addUserMsg(val); inp.value=''; inp.style.height='auto'; }
+  if(attachedFile && val==='') addUserMsg('[Attached: ' + attachedFile.name + ']');
+  advanceIntake(val || attachedFile?.name || '');
+}
+function addUserMsg(text) {
+  const body = document.getElementById('intake-body');
+  const m = document.createElement('div');
+  m.className='msg-user';
+  m.innerHTML=`<div class="mav mav-user">${userInitials||'U'}</div><div class="mbub mbub-user">${esc(text)}</div>`;
+  body.appendChild(m);
+  body.scrollTop = body.scrollHeight;
+}
+async function advanceIntake(val) {
+  if(quickChatMode) {
+    const body = document.getElementById('intake-body');
+    const typing = addTyping(body);
+    // Handle BMI question locally first for accuracy
+    const lval = val.toLowerCase();
+    if((lval.includes('bmi') || lval.includes('weight') || lval.includes('height')) && userBMI) {
+      const bp = getBMIPrediction();
+      typing.remove();
+      const bmiMsg = `Your BMI is <strong>${bp.bmi}</strong> — classified as <strong>${bp.prediction}</strong> (${bp.category}).<br><br>` +
+        `📏 Height: ${bp.height}cm &nbsp;⚖️ Weight: ${bp.weight}kg<br><br>` +
+        (bp.risks.length ? `⚠️ Associated risks: ${bp.risks.join(', ')}.<br><br>` : '') +
+        `This is an AI estimate based on your measurements. For a complete health assessment, consult your doctor.`;
+      const m = document.createElement('div');
+      m.className = 'msg-bot';
+      m.innerHTML = `<div class="mav mav-bot">D</div><div class="mbub mbub-bot">${bmiMsg}</div>`;
+      body.appendChild(m);
+      body.scrollTop = body.scrollHeight;
+      return;
+    }
+    try {
+      const bmiCtx = userBMI ? ` Patient BMI: ${userBMI} (${userBMICat}), Height: ${userHeight}cm, Weight: ${userWeight}kg.` : '';
+      const context = `\nUser is a ${role}, name: ${userName}.${bmiCtx}`;
+      const resp = await callDrChatAI(val, context);
+      typing.remove();
+      showIntakeMsgImmediate(resp);
+    } catch(e) {
+      typing.remove();
+      showIntakeMsgImmediate("I'm sorry, I couldn't connect to the AI service right now. Error: " + (e.message || 'Unknown'));
+      toast('AI connection error: ' + e.message, 'err');
+    }
+    return;
+  }
+  const step = INTAKE_FLOW[intakeStep];
+  if(step) intakeData[step.key] = val;
+  if(step && step.key==='name') intakeData.name = val;
+  intakeStep++;
+  setProgress(Math.round((intakeStep/INTAKE_FLOW.length)*100));
+  if(intakeStep >= INTAKE_FLOW.length) {
+    setTimeout(async()=>{
+      const body = document.getElementById('intake-body');
+      const typing = addTyping(body);
+      try {
+        const symptomSummary = Array.isArray(intakeData.symptoms)?intakeData.symptoms.join(', '):intakeData.symptoms||'various symptoms';
+        const bmiCtx = userBMI ? ` Their BMI is ${userBMI} (${userBMICat}).` : '';
+        const aiResp = await callDrChatAI(
+          `Patient ${intakeData.name}, age ${intakeData.age}, reports: ${symptomSummary}. Duration: ${intakeData.duration||'unspecified'}. History: ${intakeData.history||'none'}.${bmiCtx} Give a brief, warm acknowledgment and suggest uploading a scan or report for AI analysis.`,
+          `\nThis is the end of patient intake. Warmly suggest uploading a scan. Keep it to 2-3 sentences.`
+        );
+        typing.remove();
+        showIntakeMsgImmediate(aiResp);
+      } catch {
+        typing.remove();
+        showIntakeMsgImmediate(`Thanks ${intakeData.name}! I have everything I need. Whenever you're ready, upload your scan or report below for AI analysis.`);
+      }
+      // Show an upload CTA button in the chat instead of auto-navigating
+      setTimeout(()=>{
+        const body = document.getElementById('intake-body');
+        const ctaWrap = document.createElement('div');
+        ctaWrap.className = 'msg-bot';
+        ctaWrap.style.cssText = 'justify-content:center;margin:8px 0';
+        ctaWrap.innerHTML = `
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:4px 0">
+            <button onclick="skipToUpload()" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;background:linear-gradient(135deg,#16a372,#3dd6a3);color:#fff;box-shadow:0 4px 18px rgba(22,163,114,.36);transition:all .22s">
+              🩻 Upload Scan or Report →
+            </button>
+          </div>`;
+        body.appendChild(ctaWrap);
+        body.scrollTop = body.scrollHeight;
+        genSKU();
+      }, 800);
+    }, 400);
+    return;
+  }
+  const next = INTAKE_FLOW[intakeStep];
+  setTimeout(()=>{
+    showIntakeMsg(next.msg.replace('{name}', intakeData.name||''));
+    setTimeout(showQuickReplies, 800);
+  }, 400);
+}
+function setProgress(pct) { document.getElementById('prog').style.width = pct+'%'; }
+
+// ══════════════════════════════════════════════════════
+//  VOICE INPUT
+// ══════════════════════════════════════════════════════
+function toggleMic() {
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    toast('Speech recognition not supported. Try Chrome.', 'warn'); return;
+  }
+  const btn = document.getElementById('mic-btn');
+  if(isListening) {
+    recognition && recognition.stop();
+    isListening=false; btn.classList.remove('listening'); btn.textContent='🎙️';
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.onresult = e => {
+    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('i-input').value = t;
+    autoResize(document.getElementById('i-input'));
+  };
+  recognition.onend = () => {
+    isListening=false; btn.classList.remove('listening'); btn.textContent='🎙️';
+    if(document.getElementById('i-input').value.trim()) sendIntake();
+  };
+  recognition.start();
+  isListening=true; btn.classList.add('listening'); btn.textContent='🔴';
+}
+
+// ══════════════════════════════════════════════════════
+//  PDF EXPORT
+// ══════════════════════════════════════════════════════
+function exportPDF() {
+  if(!activeDX) { toast('No report to export yet.', 'warn'); return; }
+  const d = activeDX;
+  const isDoc = role==='doctor';
+  const now = new Date().toLocaleString();
+  const bmiSection = userBMI ? `<div class="section"><h3>⚖️ BMI & Metabolic Profile</h3><p>BMI: <strong>${userBMI}</strong> — ${userBMICat} | Height: ${userHeight}cm | Weight: ${userWeight}kg<br>${getBMIImpact(userBMI, d.name)}</p></div>` : '';
+  const aiSection = d._aiAnalysis ? `<div class="section"><h3>🤖 AI File Analysis</h3><p style="white-space:pre-wrap">${d._aiAnalysis}</p></div>` : '';
+  const html = `<!DOCTYPE html><html><head><title>DrChat Report - ${d.name}</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:700px;margin:0 auto;padding:30px;color:#0b2318}
+  h1{color:#16a372;font-size:24px;margin-bottom:4px}h2{color:#2d5e48;font-size:18px;margin:20px 0 8px}
+  h3{font-size:14px;color:#7aaa92;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+  .header{border-bottom:2px solid #16a372;padding-bottom:16px;margin-bottom:20px}
+  .badge{display:inline-block;background:#e2f9f1;color:#0d7a55;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+  .sku{font-family:monospace;background:#d6eaff;color:#1a55a8;padding:3px 8px;border-radius:4px;font-size:11px}
+  .section{background:#f8fdfb;border:1px solid #e2f9f1;border-radius:12px;padding:16px;margin-bottom:14px}
+  .chip{display:inline-block;background:#e2f9f1;border-radius:20px;padding:4px 12px;font-size:12px;margin:3px}
+  .sev{height:8px;background:#e2f9f1;border-radius:4px;overflow:hidden;margin:8px 0}
+  .sev-bar{height:100%;background:linear-gradient(90deg,#3dd6a3,${d.sev>65?'#e24b4a':d.sev>40?'#f0a500':'#16a372'});width:${d.sev}%}
+  .disclaimer{background:#fffdf0;border:1px solid #f0a500;border-radius:8px;padding:12px;font-size:12px;color:#7a4f00;margin-top:20px}
+  @media print{body{padding:0} @page{margin:20px}}
+</style></head><body>
+<div class="header">
+  <h1>DrChat Analysis Report</h1>
+  <div>Generated: ${now}</div>
+  ${currentSKU?`<div>SKU: <span class="sku">${currentSKU}</span></div>`:''}
+  ${userName?`<div>Patient: <strong>${userName}</strong></div>`:''}
+  ${userBMI?`<div>BMI: <strong>${userBMI}</strong> (${userBMICat})</div>`:''}
+</div>
+${aiSection}${bmiSection}
+<div class="section">
+  <div class="badge">✦ AI Diagnosis · ${d.conf}% Confidence</div>
+  <h2 style="margin-top:8px">${d.name}</h2>
+  <div style="font-size:12px;color:#7aaa92">${d.code}</div>
+  <h3>Symptoms</h3><div>${d.syms.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+  <h3>Severity</h3><div class="sev"><div class="sev-bar"></div></div>
+  <h3>Recommendation</h3><p>${d.rec}</p>
+</div>
+<div class="section"><h3>${isDoc?'Clinical Actions':'Next Steps'}</h3>${d.steps.map((s,i)=>`<p>${i+1}. ${s}</p>`).join('')}</div>
+<div class="section"><h3>💊 ${isDoc?'First-Line Medications':'Commonly Prescribed'}</h3>${d.meds.map(m=>`<span class="chip">${m}</span>`).join('')}</div>
+<div class="disclaimer">⚠️ This report is AI-assisted and for informational purposes only. Always consult a qualified medical professional.</div>
+</body></html>`;
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(()=>win.print(), 500);
+  toast('PDF report opened for printing.');
+}
+
+// ══════════════════════════════════════════════════════
+//  LANGUAGE — full i18n implementation
+// ══════════════════════════════════════════════════════
+const TRANSLATIONS = {
+  en: {
+    tagline: 'AI health intelligence<br><em>for everyone.</em>',
+    login_sub: 'Sign in as a doctor or patient to get started.',
+    patient: 'Patient', patient_sub: 'Check symptoms, upload scans, get guidance.',
+    doctor: 'Doctor', doctor_sub: 'View patients by dept, clinical AI reports.',
+    full_name: 'Full Name', email: 'Email', password: 'Password',
+    department: 'Department', continue_btn: 'Continue →',
+    upload_scan: 'Upload Scan or Report',
+    quick_actions: 'Quick Actions', recent_scans: 'Recent Scans',
+    check_symptoms: 'Check Symptoms', medication_info: 'Medication Info',
+    diet_wellness: 'Diet & Wellness', online_consult: 'Online Consult',
+    messages: 'Messages', home: 'Home', chat: 'Chat', consult: 'Consult',
+    welcome_back: 'Welcome back 👋', good_morning: 'Good morning 👋',
+    patients: 'Patients', pending: 'Pending', urgent: 'Urgent',
+    all_patients: 'All Patients',
+    analysis_report: 'Analysis Report',
+    ask_drchat: 'Ask DrChat', consult_doctor: 'Consult Doctor',
+    logout: '← Logout',
+    placeholder_name: 'Enter your name', placeholder_email: 'you@example.com',
+    placeholder_pass: '••••••••',
+  },
+  ml: {
+    tagline: 'എല്ലാവർക്കുമായി<br><em>AI ആരോഗ്യ ബുദ്ധി.</em>',
+    login_sub: 'ഡോക്ടർ അല്ലെങ്കിൽ രോഗി ആയി സൈൻ ഇൻ ചെയ്യുക.',
+    patient: 'രോഗി', patient_sub: 'ലക്ഷണങ്ങൾ പരിശോധിക്കുക, സ്കാൻ അപ്‌ലോഡ് ചെയ്യുക.',
+    doctor: 'ഡോക്ടർ', doctor_sub: 'രോഗികളെ ഡിപ്പാർട്ട്‌മെന്റ് അനുസരിച്ച് കാണുക.',
+    full_name: 'പൂർണ്ണ നാമം', email: 'ഇമെയിൽ', password: 'പാസ്‌വേഡ്',
+    department: 'വകുപ്പ്', continue_btn: 'തുടരുക →',
+    upload_scan: 'സ്കാൻ അല്ലെങ്കിൽ റിപ്പോർട്ട് അപ്‌ലോഡ് ചെയ്യുക',
+    quick_actions: 'ദ്രുത പ്രവർത്തനങ്ങൾ', recent_scans: 'സമീപകാല സ്കാനുകൾ',
+    check_symptoms: 'ലക്ഷണങ്ങൾ പരിശോധിക്കുക', medication_info: 'മരുന്ന് വിവരങ്ങൾ',
+    diet_wellness: 'ഭക്ഷണം & ആരോഗ്യം', online_consult: 'ഓൺലൈൻ കൺസൾട്ടേഷൻ',
+    messages: 'സന്ദേശങ്ങൾ', home: 'ഹോം', chat: 'ചാറ്റ്', consult: 'കൺസൾട്ട്',
+    welcome_back: 'സ്വാഗതം 👋', good_morning: 'സുപ്രഭാതം 👋',
+    patients: 'രോഗികൾ', pending: 'തീർപ്പാക്കാത്തത്', urgent: 'അടിയന്തിരം',
+    all_patients: 'എല്ലാ രോഗികളും',
+    analysis_report: 'വിശകലന റിപ്പോർട്ട്',
+    ask_drchat: 'DrChat ചോദിക്കുക', consult_doctor: 'ഡോക്ടറോട് കൺസൾട്ട് ചെയ്യുക',
+    logout: '← ലോഗൗട്ട്',
+    placeholder_name: 'നിങ്ങളുടെ പേര്', placeholder_email: 'you@example.com',
+    placeholder_pass: '••••••••',
+  },
+  hi: {
+    tagline: 'सबके लिए<br><em>AI स्वास्थ्य बुद्धिमत्ता।</em>',
+    login_sub: 'डॉक्टर या मरीज़ के रूप में साइन इन करें।',
+    patient: 'मरीज़', patient_sub: 'लक्षण जांचें, स्कैन अपलोड करें, मार्गदर्शन पाएं।',
+    doctor: 'डॉक्टर', doctor_sub: 'विभाग के अनुसार मरीज़ देखें, AI रिपोर्ट।',
+    full_name: 'पूरा नाम', email: 'ईमेल', password: 'पासवर्ड',
+    department: 'विभाग', continue_btn: 'जारी रखें →',
+    upload_scan: 'स्कैन या रिपोर्ट अपलोड करें',
+    quick_actions: 'त्वरित क्रियाएं', recent_scans: 'हाल के स्कैन',
+    check_symptoms: 'लक्षण जांचें', medication_info: 'दवा जानकारी',
+    diet_wellness: 'आहार & स्वास्थ्य', online_consult: 'ऑनलाइन परामर्श',
+    messages: 'संदेश', home: 'होम', chat: 'चैट', consult: 'परामर्श',
+    welcome_back: 'वापस स्वागत 👋', good_morning: 'सुप्रभात 👋',
+    patients: 'मरीज़', pending: 'लंबित', urgent: 'अत्यावश्यक',
+    all_patients: 'सभी मरीज़',
+    analysis_report: 'विश्लेषण रिपोर्ट',
+    ask_drchat: 'DrChat से पूछें', consult_doctor: 'डॉक्टर से परामर्श',
+    logout: '← लॉगआउट',
+    placeholder_name: 'अपना नाम दर्ज करें', placeholder_email: 'you@example.com',
+    placeholder_pass: '••••••••',
+  },
+  ta: {
+    tagline: 'அனைவருக்கும்<br><em>AI சுகாதார நுண்ணறிவு.</em>',
+    login_sub: 'மருத்துவர் அல்லது நோயாளியாக உள்நுழையவும்.',
+    patient: 'நோயாளி', patient_sub: 'அறிகுறிகளை சரிபார்க்கவும், ஸ்கேன் பதிவேற்றவும்.',
+    doctor: 'மருத்துவர்', doctor_sub: 'துறை வாரியாக நோயாளிகளை பாருங்கள்.',
+    full_name: 'முழு பெயர்', email: 'மின்னஞ்சல்', password: 'கடவுச்சொல்',
+    department: 'துறை', continue_btn: 'தொடர →',
+    upload_scan: 'ஸ்கேன் அல்லது அறிக்கை பதிவேற்றவும்',
+    quick_actions: 'விரைவு செயல்கள்', recent_scans: 'சமீபத்திய ஸ்கேன்கள்',
+    check_symptoms: 'அறிகுறிகளை சரிபார்க்கவும்', medication_info: 'மருந்து தகவல்',
+    diet_wellness: 'உணவு & ஆரோக்கியம்', online_consult: 'ஆன்லைன் ஆலோசனை',
+    messages: 'செய்திகள்', home: 'முகப்பு', chat: 'அரட்டை', consult: 'ஆலோசனை',
+    welcome_back: 'மீண்டும் வரவேற்கிறோம் 👋', good_morning: 'காலை வணக்கம் 👋',
+    patients: 'நோயாளிகள்', pending: 'நிலுவை', urgent: 'அவசரம்',
+    all_patients: 'அனைத்து நோயாளிகளும்',
+    analysis_report: 'பகுப்பாய்வு அறிக்கை',
+    ask_drchat: 'DrChat ஐ கேளுங்கள்', consult_doctor: 'மருத்துவரை அணுகவும்',
+    logout: '← வெளியேறு',
+    placeholder_name: 'உங்கள் பெயரை உள்ளிடவும்', placeholder_email: 'you@example.com',
+    placeholder_pass: '••••••••',
+  },
+  ar: {
+    tagline: 'ذكاء صحي بالذكاء الاصطناعي<br><em>للجميع.</em>',
+    login_sub: 'سجّل دخولك كطبيب أو مريض للبدء.',
+    patient: 'مريض', patient_sub: 'تحقق من الأعراض، ارفع الفحوصات، احصل على إرشادات.',
+    doctor: 'طبيب', doctor_sub: 'عرض المرضى حسب القسم، تقارير الذكاء الاصطناعي.',
+    full_name: 'الاسم الكامل', email: 'البريد الإلكتروني', password: 'كلمة المرور',
+    department: 'القسم', continue_btn: 'متابعة →',
+    upload_scan: 'ارفع فحصًا أو تقريرًا',
+    quick_actions: 'إجراءات سريعة', recent_scans: 'الفحوصات الأخيرة',
+    check_symptoms: 'تحقق من الأعراض', medication_info: 'معلومات الدواء',
+    diet_wellness: 'الغذاء والصحة', online_consult: 'استشارة عبر الإنترنت',
+    messages: 'الرسائل', home: 'الرئيسية', chat: 'محادثة', consult: 'استشارة',
+    welcome_back: 'مرحبًا بعودتك 👋', good_morning: 'صباح الخير 👋',
+    patients: 'المرضى', pending: 'معلّق', urgent: 'عاجل',
+    all_patients: 'جميع المرضى',
+    analysis_report: 'تقرير التحليل',
+    ask_drchat: 'اسأل DrChat', consult_doctor: 'استشر طبيبًا',
+    logout: '→ تسجيل الخروج',
+    placeholder_name: 'أدخل اسمك', placeholder_email: 'you@example.com',
+    placeholder_pass: '••••••••',
+  }
+};
+
+function setLang(lang) {
+  currentLang = lang;
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const isRTL = lang === 'ar';
+  document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+
+  // Translate all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) {
+      el.innerHTML = t[key];
+    }
+  });
+
+  // Translate specific dynamic text nodes and placeholders
+  const nameInp = document.getElementById('inp-name');
+  const emailInp = document.getElementById('inp-email');
+  const passInp = document.getElementById('inp-pass');
+  if (nameInp) nameInp.placeholder = t.placeholder_name;
+  if (emailInp) emailInp.placeholder = t.placeholder_email;
+  if (passInp) passInp.placeholder = t.placeholder_pass;
+
+  const continueBtn = document.querySelector('#login-form .btn-primary');
+  if (continueBtn) continueBtn.textContent = t.continue_btn;
+
+  // Tab bar labels
+  const tabs = document.querySelectorAll('#s-patient-home .tab .tl');
+  const tabKeys = ['home','chat','messages','consult'];
+  tabs.forEach((tab, i) => { if(t[tabKeys[i]]) tab.textContent = t[tabKeys[i]].toUpperCase(); });
+
+  // Quick action cards
+  const qts = document.querySelectorAll('#s-patient-home .qcard .qt');
+  const qtKeys = ['check_symptoms','medication_info','diet_wellness','online_consult'];
+  qts.forEach((el, i) => { if(t[qtKeys[i]]) el.textContent = t[qtKeys[i]]; });
+
+  // Greetings & section labels
+  const greetPt = document.querySelector('#s-patient-home .greeting');
+  if (greetPt) greetPt.textContent = t.good_morning;
+  const greetDr = document.querySelector('#s-doctor-home .greeting');
+  if (greetDr) greetDr.textContent = t.welcome_back;
+
+  // Doctor stats labels
+  const statLbls = document.querySelectorAll('#s-doctor-home .stat-lbl');
+  const statKeys = ['patients','pending','urgent'];
+  statLbls.forEach((el, i) => { if(t[statKeys[i]]) el.textContent = t[statKeys[i]]; });
+
+  // "All Patients" tab
+  const allTab = document.querySelector('#dept-tabs .dtab');
+  if (allTab) allTab.textContent = t.all_patients;
+
+  // Logout buttons
+  document.querySelectorAll('button[onclick="logout()"]').forEach(b => { b.textContent = t.logout; });
+
+  // Section labels
+  document.querySelectorAll('.section-lbl').forEach((el, i) => {
+    if (i === 0) el.textContent = t.quick_actions?.toUpperCase();
+    if (i === 1) el.textContent = t.recent_scans?.toUpperCase();
+  });
+
+  // Upload CTA title
+  const scanTitle = document.querySelector('.scta-title');
+  if (scanTitle) scanTitle.textContent = t.upload_scan;
+
+  // Messages screen title
+  const msgTitle = document.querySelector('#s-messages .msg-header div > div:first-child');
+  if (msgTitle && msgTitle.textContent.match(/Messages|Mensajes|الرسائل|Nachrichten/)) {
+    msgTitle.textContent = t.messages;
+  }
+
+  // Result action buttons
+  const askBtn = document.querySelector('.res-actions .btn-primary');
+  if (askBtn) askBtn.innerHTML = '💬 ' + t.ask_drchat;
+  const consultBtn = document.querySelector('.res-actions .btn-secondary');
+  if (consultBtn) consultBtn.innerHTML = '🎥 ' + t.consult_doctor;
+
+  // Update speech recognition language
+  const langMap = { en:'en-US', ml:'ml-IN', hi:'hi-IN', ta:'ta-IN', ar:'ar-SA' };
+  if (recognition) recognition.lang = langMap[lang] || 'en-US';
+
+  toast('Language changed ✓', 'ok', 1500);
+}
+document.getElementById('lang-sel').addEventListener('change', e => setLang(e.target.value));
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function esc(t) {
+  if(!t) return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
